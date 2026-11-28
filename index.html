@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<title>Sabaq v5 — Quran Memorization Coach</title>
+<title>Sabaq — Quran Memorization Coach</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='10' fill='%231B1B18'/%3E%3Cg fill='%23C5A059'%3E%3Crect x='8' y='18' width='3' height='8' rx='1.5'/%3E%3Crect x='13' y='13' width='3' height='18' rx='1.5'/%3E%3Crect x='18' y='9' width='3' height='26' rx='1.5'/%3E%3Crect x='23' y='14' width='3' height='16' rx='1.5'/%3E%3Crect x='28' y='10' width='3' height='24' rx='1.5'/%3E%3Crect x='33' y='17' width='3' height='10' rx='1.5'/%3E%3C/g%3E%3C/svg%3E" />
-<meta name="description" content="Sabaq — the first multi interactive AI Quranic platform. Recite word by word, with grammar and meaning. Web version 5." />
-<!-- v4b: fonts are bundled locally (fonts/*.woff2) — no Google Fonts request. -->
-<link rel="preload" href="fonts/fraunces-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+<meta name="description" content="Sabaq — memorize the Quran, one verse at a time. Recite out loud, watch each verse light up, and hear exactly what to fix from your teacher." />
+<!-- v6: UI type is Nunito (friendly rounded sans, bundled locally like
+     every other face — no Google Fonts request). -->
+<link rel="preload" href="fonts/nunito-latin-var.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="style.css" />
 </head>
@@ -48,21 +49,51 @@
     <code>http://localhost:8000</code> in your browser.
   </div>
 
-  <!-- ============ SCREEN 0 — INTRO (v4b, unchanged) ============ -->
+  <!-- ============ SCREEN 0 — INTRO (v6 front door: Brilliant-led) ============ -->
   <section class="screen" id="screen-intro" data-screen="intro" aria-label="Welcome">
+    <div class="intro-toprow">
+      <span class="intro-toprow-spacer" aria-hidden="true"></span>
+      <button class="signin-btn" type="button" id="introSignInBtn">Sign in</button>
+    </div>
     <p class="intro-basmala" id="introBasmala" dir="rtl" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
     <p class="intro-basmala-en">In the name of Allah, the All-Merciful, the All-Gracious</p>
     <h1 class="intro-title">Sabaq</h1>
-    <p class="intro-tag">Understand the Qur&rsquo;an, word by word.</p>
-    <p class="screen-sub">Recite, and every word lights up as the ear hears it — with what it means and how it works.</p>
-    <button class="primary-btn intro-guest" type="button" id="introGuestBtn">Continue as guest</button>
-    <p class="hint">Guest only for now &mdash; your progress stays on this device.</p>
+    <p class="intro-tag">Memorize the Quran, one verse at a time.</p>
+    <p class="screen-sub">Recite out loud — each verse lights up as you say it, and your teacher tells you exactly what to fix. We start at your level. It&rsquo;s free to begin.</p>
+    <button class="primary-btn intro-guest" type="button" id="introGuestBtn">Get started — find your level</button>
+    <p class="hint" id="signinNote" hidden>Accounts are on the way — for now, tap Get started and your progress stays on this device.</p>
+    <p class="hint">Free to start &middot; free for anyone who can&rsquo;t pay</p>
+
+    <div class="intro-cards">
+      <div class="intro-card">
+        <span class="intro-card-icon intro-card-icon-emerald" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>
+        </span>
+        <p class="intro-card-title">Recite, and it lights up</p>
+        <p class="intro-card-text">Every word glows as you recite it, so you always know where you are.</p>
+      </div>
+      <div class="intro-card">
+        <span class="intro-card-icon intro-card-icon-gold" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
+        </span>
+        <p class="intro-card-title">A teacher in your ear</p>
+        <p class="intro-card-text">When you finish, your teacher speaks — calm, specific, one fix at a time.</p>
+      </div>
+      <div class="intro-card">
+        <span class="intro-card-icon intro-card-icon-emerald" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+        </span>
+        <p class="intro-card-title">Built for memorizing</p>
+        <p class="intro-card-text">Short daily lessons, smart review, and your surahs add up — that&rsquo;s the whole point.</p>
+      </div>
+    </div>
+    <p class="intro-reciters">Learn with the voices of <strong>Yasser Al-Dosari</strong>, <strong>Al-Minshawi</strong>, <strong>Abdul Basit</strong> and <strong>Saad Al-Ghamdi</strong>.</p>
   </section>
 
   <!-- ============ SCREEN 0b — PLACEMENT (v5 front door) ============ -->
   <section class="screen" id="screen-placement" data-screen="placement" aria-label="Placement — recite for me">
-    <h1 class="screen-title">Recite for me</h1>
-    <p class="screen-sub">Recite 4 short verses. We will find where to start you.</p>
+    <h1 class="screen-title">Find your level</h1>
+    <p class="screen-sub">Recite 4 short verses — just what you can. We&rsquo;ll start you in exactly the right place.</p>
     <p class="placement-passage" id="placementPassage" dir="rtl" lang="ar"></p>
     <p class="placement-passage-ref" id="placementPassageRef">Al-Fatiha 1:1&ndash;1:4</p>
     <p class="placement-listening" id="placementListeningLine" hidden>Listening&hellip; recite when you are ready.</p>
@@ -89,6 +120,7 @@
 
   <!-- ============ TAB 1 — TODAY (v5 home) ============ -->
   <section class="screen" id="screen-today" data-screen="today" aria-label="Today">
+    <p class="today-hello">Assalamu alaikum — ready for today&rsquo;s verses?</p>
     <div class="today-header player-bar">
       <div class="today-header-block">
         <span class="today-header-big"><span aria-hidden="true">&#128293;</span> <span id="streakNum">0</span></span>
@@ -208,6 +240,18 @@
       </div>
       <button class="link-btn" type="button" id="chooseLink">Choose a different surah &rarr;</button>
       <button class="link-btn" type="button" id="lessonDiagnosticBtn">Run a diagnostic on this surah</button>
+    </div>
+
+    <!-- v6: memorization is the point — surface progress from home -->
+    <div class="memo-card">
+      <span class="intro-card-icon intro-card-icon-emerald" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+      </span>
+      <div class="memo-card-text">
+        <p class="memo-card-title">Your memorization</p>
+        <p class="memo-card-sub">See the surahs you&rsquo;ve memorized, what needs work, and what&rsquo;s next.</p>
+      </div>
+      <button class="ghost-btn memo-card-btn" type="button" data-goto="progress">See progress &rarr;</button>
     </div>
   </section>
 
@@ -415,6 +459,19 @@
       </div>
     </div>
 
+    <!-- v6 (design layer): the locked feedback model, shown — after the
+         recitation ends, a teacher voice speaks, calm and specific.
+         Static example card; the live checker wiring is unchanged. -->
+    <div class="teacher-card" id="teacherCard">
+      <p class="teacher-kicker">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>
+        Your teacher listened
+      </p>
+      <p class="teacher-line">When you finish a verse, your teacher tells you exactly what to fix — like this:</p>
+      <p class="teacher-quote">&ldquo;You held this madd a little long — try it shorter. Your <span lang="ar">م</span> was clear. Once more, from the top.&rdquo;</p>
+      <p class="teacher-note">Corrections always come after you finish — never in the middle of a verse.</p>
+    </div>
+
     <!-- v5 recap — replaces the stage when the lesson ends -->
     <div class="recap-card" id="recapCard" hidden>
       <!-- v5.1: celebration moment — gold checkmark draws itself when the
@@ -449,7 +506,7 @@
 </main>
 
 <footer class="app-footer" id="appFooter">
-  <p>Sabaq &middot; $60/month &mdash; all access &middot; 3 months free at launch</p>
+  <p>Sabaq &middot; Free to start — find your level first</p>
   <p class="footer-note">Live listening (beta) needs Chrome or Edge and internet. It hears words, not perfect tajweed.</p>
 </footer>
 
@@ -644,5 +701,15 @@
 
 <audio id="audioEl" preload="auto"></audio>
 <script src="app.js"></script>
+<script>
+  /* v6 presentation only: the front-door "Sign in" button. Accounts are
+     not part of this build (design pass), so it reveals the honest note
+     under the Get started button instead of faking a login. */
+  (function () {
+    var b = document.getElementById("introSignInBtn");
+    var n = document.getElementById("signinNote");
+    if (b && n) { b.addEventListener("click", function () { n.hidden = false; }); }
+  })();
+</script>
 </body>
 </html>

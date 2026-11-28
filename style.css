@@ -3671,3 +3671,546 @@ body {
       0 24px 60px rgba(0, 0, 0, 0.4);
   }
 }
+
+/* =====================================================================
+   v6 — WHITE / EMERALD, BRILLIANT-LED REDESIGN (Nov 28, 2026)
+   Direction: ~/workspace/your_files/sabaq-design-direction-nov28.md
+   (confirmed section). White canvas leads; emerald + gold are accents.
+   The v5.3 deep-emerald dark canvas and the Playfair Display headline
+   voice are RETIRED. UI type is now Nunito — a friendly, rounded sans
+   (SIL OFL, bundled locally like every other face). Arabic faces are
+   untouched: Scheherazade New / Alkalami / Noto Kufi render the Quran
+   exactly as before, and the Mushaf stays a quiet, unadorned page —
+   no icons, no illustration, no playfulness on the text itself. All
+   the warmth lives in the learning layer around it. CSS + presenta-
+   tion markup only: no app.js logic, data or ear changes.
+   ===================================================================== */
+
+/* ---------- New face: Nunito (friendly rounded UI sans) ---------- */
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 400 1000;
+  font-display: swap;
+  src: url("fonts/nunito-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --v6-emerald: #0B7A55;
+  --v6-emerald-dark: #065F46;
+  --v6-emerald-deep: #0C3B2C;
+  --v6-emerald-tint: #E7F4ED;
+  --v6-gold: #C5A059;
+  --v6-gold-rich: #D9A441;
+  --v6-gold-deep: #8A6D1F;
+  --v6-line: #E2EDE6;
+  --v6-muted: #5F6F66;
+  --v6-shadow: 0 2px 6px rgba(6, 60, 42, 0.05), 0 14px 30px rgba(6, 60, 42, 0.07);
+  /* Display + UI voice changes: Playfair/Fraunces -> Nunito.
+     Arabic faces (--font-arabic etc.) are untouched. */
+  --font-head: "Nunito", "Inter", system-ui, sans-serif;
+  --font-ui: "Nunito", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---------- The canvas: white leads ---------- */
+body {
+  background-color: #FFFFFF;
+  background-image:
+    radial-gradient(760px 420px at 105% -6%, rgba(217, 164, 65, 0.10), rgba(217, 164, 65, 0) 62%),
+    radial-gradient(820px 560px at -12% 106%, rgba(11, 122, 85, 0.07), rgba(11, 122, 85, 0) 62%);
+  background-size: auto, auto;
+  background-attachment: fixed;
+  color: var(--ink);
+}
+
+/* ---------- Chrome: white top bar ---------- */
+.topbar {
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  border-bottom: 1px solid var(--v6-line);
+  box-shadow: 0 4px 18px rgba(6, 60, 42, 0.05);
+}
+.brand-name { color: var(--ink); font-family: var(--font-head); font-weight: 900; font-size: 25px; }
+.brand-tag { color: var(--v6-emerald); font-weight: 800; }
+.qiraat-pill {
+  background: #FFFFFF;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 2px solid var(--v6-line);
+  color: var(--ink);
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(6, 60, 42, 0.06);
+}
+
+/* ---------- Titles: ink, rounded, emerald rule ---------- */
+.screen-title {
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-size: 38px;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.screen-title::before {
+  background: linear-gradient(90deg, var(--v6-emerald), var(--v6-gold-rich));
+}
+.screen-sub { color: var(--v6-muted); font-size: 18px; font-weight: 600; }
+
+/* ---------- Intro front door ---------- */
+.intro-toprow {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.intro-toprow-spacer { display: none; }
+.signin-btn {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 2px solid var(--v6-line);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(6, 60, 42, 0.06);
+}
+.intro-basmala { color: var(--v6-emerald-deep); }
+.intro-basmala .lt.c0 { color: var(--v6-emerald-deep); }
+.intro-basmala .lt.c1 { color: var(--v6-gold-deep); }
+.intro-basmala .lt.c2 { color: var(--v6-emerald); }
+.intro-basmala-en { color: var(--v6-muted); }
+.intro-title {
+  font-family: var(--font-head);
+  font-weight: 1000;
+  font-size: 64px;
+  letter-spacing: -0.01em;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: var(--ink);
+  color: var(--ink);
+}
+.intro-tag {
+  color: var(--ink);
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 24px;
+}
+#screen-intro .screen-sub { color: var(--v6-muted); }
+#screen-intro .hint { color: var(--v6-muted); }
+.intro-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 26px;
+  text-align: left;
+}
+.intro-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #FFFFFF;
+  border: 1px solid var(--v6-line);
+  border-radius: 24px;
+  box-shadow: var(--v6-shadow);
+  padding: 18px 20px;
+}
+.intro-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  margin-bottom: 6px;
+}
+.intro-card-icon-emerald { background: var(--v6-emerald-tint); color: var(--v6-emerald-dark); }
+.intro-card-icon-gold { background: #FBF0D3; color: var(--v6-gold-deep); }
+.intro-card-title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-size: 19px;
+  color: var(--ink);
+}
+.intro-card-text { margin: 0; color: var(--v6-muted); font-weight: 600; font-size: 16px; }
+.intro-reciters {
+  margin-top: 22px;
+  color: var(--v6-muted);
+  font-weight: 600;
+  font-size: 16px;
+  text-align: center;
+}
+.intro-reciters strong { color: var(--v6-emerald-dark); }
+
+/* ---------- Placement front door on white ---------- */
+.placement-passage { color: var(--ink); }
+.placement-passage-ref { color: var(--v6-muted); }
+.placement-listening { color: var(--v6-emerald); font-weight: 800; }
+.placement-result-text { color: var(--ink); }
+#screen-placement .link-btn { color: var(--v6-emerald-dark); }
+.placement-word.is-good { color: var(--v6-emerald-dark); }
+#screen-placement .placement-word.is-bad { color: #C0392B; }
+#screen-placement .ear-line { color: var(--v6-emerald-dark); }
+#screen-placement .practice-status { color: var(--v6-muted); }
+
+/* ---------- Cards: clean white, soft emerald-tinted shadow ---------- */
+.tier-card, .quest-card, .player-bar, .streak-card, .stats-section,
+.badges-section, .parent-card, .stage-card, .recap-card, .cap-detail,
+.practice, .live-range, .read-settings, .translation-note,
+.surah-row, .reciter-row, .due-item, .live-mistake, .stat-card,
+.badge-card, .graduation-card, .xp-banner, .diag-report,
+.live-summary, .sheet-note, .search-input {
+  background: #FFFFFF;
+  border: 1px solid var(--v6-line);
+  border-radius: 24px;
+  box-shadow: var(--v6-shadow);
+}
+.stat-card, .badge-card { background: #FFFFFF; }
+.search-input { background: #FFFFFF; color: var(--ink); }
+.search-input::placeholder { color: var(--v6-muted); }
+
+/* ---------- Today: greeting + player bar as a light emerald tile ---------- */
+.today-hello {
+  margin: 4px 0 14px;
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-size: 23px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.player-bar {
+  background: var(--v6-emerald-tint);
+  border: 1px solid var(--v6-line);
+  box-shadow: var(--v6-shadow);
+}
+.player-bar .today-header-big { font-size: 40px; color: var(--ink); font-family: var(--font-head); font-weight: 900; }
+#streakNum {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: #B7791F;
+  color: #B7791F;
+}
+#todayXpTotal {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: var(--v6-emerald-dark);
+  color: var(--v6-emerald-dark);
+}
+.player-bar .today-header-sub { color: var(--v6-muted); font-weight: 700; }
+.player-bar .today-header-right .today-header-sub {
+  border-color: rgba(11, 122, 85, 0.4);
+  color: var(--v6-emerald-dark);
+  background: rgba(255, 255, 255, 0.65);
+}
+.player-bar .xp-bar { background: rgba(11, 122, 85, 0.15); }
+.today-xp-bar { background: rgba(11, 122, 85, 0.12); }
+.xp-bar-fill { background: linear-gradient(90deg, var(--v6-emerald), var(--v6-gold-rich)); }
+
+/* ---------- Quest + tiers ---------- */
+.quest-card { border-top: 4px solid var(--v6-gold-rich); }
+.quest-kicker { color: var(--v6-emerald-dark); }
+.quest-title { font-family: var(--font-head); font-weight: 900; }
+.tier-title { font-family: var(--font-head); font-weight: 900; font-size: 24px; }
+.tier-kicker { color: var(--v6-emerald-dark); }
+.tier-list::before {
+  background: linear-gradient(180deg, var(--v6-emerald), var(--v6-gold-rich));
+}
+/* Today's lesson is the one bold block: a BRIGHT emerald hero —
+   friendly saturated green, not the retired near-black tile. */
+#tierSabaq {
+  background: linear-gradient(135deg, #0E8A5F 0%, var(--v6-emerald-dark) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 16px 36px rgba(6, 95, 70, 0.28), 0 2px 8px rgba(6, 95, 70, 0.15);
+}
+#tierSabaq .tier-kicker { color: #F2C75C; }
+#tierSabaq .tier-title { color: #FFFFFF; }
+#tierSabaq .tier-sub { color: rgba(255, 255, 255, 0.82); }
+#tierSabaq .ring-track { stroke: rgba(255, 255, 255, 0.3); }
+#tierSabaq .ring-fill { stroke: #F2C75C; }
+#tierSabaq .ring-num { fill: #FFFFFF; }
+#tierSabaq .primary-btn {
+  background: linear-gradient(180deg, #F4CE6B 0%, var(--v6-gold-rich) 55%, #C08F24 100%);
+  color: var(--ink);
+  box-shadow: 0 4px 0 #8A6D1F, 0 12px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* ---------- Memorization card (Today) ---------- */
+.memo-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  background: #FFFFFF;
+  border: 1px solid var(--v6-line);
+  border-radius: 24px;
+  box-shadow: var(--v6-shadow);
+  padding: 16px 18px;
+}
+.memo-card .intro-card-icon { margin-bottom: 0; flex: 0 0 auto; }
+.memo-card-text { flex: 1 1 auto; min-width: 0; }
+.memo-card-title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-size: 18px;
+  color: var(--ink);
+}
+.memo-card-sub { margin: 2px 0 0; color: var(--v6-muted); font-weight: 600; font-size: 15px; }
+.memo-card-btn { flex: 0 0 auto; width: auto; margin-top: 0; padding: 0 16px; min-height: 48px; }
+
+/* ---------- Buttons: chunky, pressable, friendly (Brilliant/Duolingo) ---------- */
+.primary-btn {
+  background: var(--v6-emerald);
+  color: #FFFFFF;
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-size: 19px;
+  min-height: 60px;
+  border: none;
+  border-radius: 18px;
+  text-shadow: none;
+  box-shadow: 0 4px 0 var(--v6-emerald-dark), 0 12px 24px rgba(11, 122, 85, 0.22);
+}
+.primary-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--v6-emerald-dark), 0 6px 14px rgba(11, 122, 85, 0.2);
+}
+#tierSabaq .primary-btn:active:not(:disabled) {
+  box-shadow: 0 2px 0 #8A6D1F, 0 6px 14px rgba(0, 0, 0, 0.15);
+}
+.ghost-btn {
+  background: #FFFFFF;
+  border: 2px solid var(--v6-line);
+  color: var(--ink);
+  font-weight: 800;
+  border-radius: 18px;
+  box-shadow: 0 2px 0 var(--v6-line);
+}
+.link-btn { color: var(--v6-emerald-dark); font-weight: 800; }
+.mic-btn {
+  background: radial-gradient(circle at 32% 26%, #14A271 0%, var(--v6-emerald) 55%, var(--v6-emerald-dark) 100%);
+  border: 3px solid #FFFFFF;
+  color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(217, 164, 65, 0.55),
+    0 14px 30px rgba(6, 95, 70, 0.32);
+}
+
+/* ---------- Bottom dock: white, emerald active ---------- */
+.bottom-nav {
+  background: rgba(255, 255, 255, 0.96);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  backdrop-filter: blur(20px) saturate(1.3);
+  border: 1px solid var(--v6-line);
+  box-shadow: 0 12px 32px rgba(6, 60, 42, 0.12), 0 1px 4px rgba(6, 60, 42, 0.06);
+}
+.nav-btn { color: #8CA398; font-weight: 800; }
+.nav-btn.is-active { color: var(--v6-emerald-dark); }
+.nav-btn.is-active::after {
+  background: var(--v6-emerald);
+  width: 28px;
+  height: 5px;
+}
+.playback-bar { background: rgba(255, 255, 255, 0.96); border-top: 1px solid var(--v6-line); }
+
+/* ---------- Mushaf: the Arabic stays on a quiet white page ---------- */
+.mushaf-flow {
+  background: #FFFFFF;
+  border: 1px solid var(--v6-line);
+  border-radius: 24px;
+  padding: 22px 18px;
+  margin-top: 14px;
+  box-shadow: var(--v6-shadow);
+}
+.back-btn { color: var(--v6-emerald-dark); font-weight: 800; }
+.read-surah-ar { color: var(--ink); font-size: 36px; }
+.read-surah-en { color: var(--ink); font-family: var(--font-head); font-weight: 900; font-size: 24px; }
+.read-surah-meta { color: var(--v6-muted); }
+.bismillah { color: var(--v6-gold-deep); }
+.warsh-note { color: var(--v6-emerald-dark); }
+.toolbar-btn {
+  background: #FFFFFF;
+  border: 2px solid var(--v6-line);
+  color: var(--ink);
+  font-weight: 800;
+}
+.read-toolbar {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--v6-line);
+  box-shadow: 0 10px 28px rgba(6, 60, 42, 0.14);
+}
+
+/* ---------- Labels that sat on the dark canvas ---------- */
+.lesson-level-label { color: var(--ink); font-weight: 800; }
+.lesson-level-note { color: var(--v6-muted); }
+.time-split { color: var(--v6-muted); }
+.stepper-val { color: var(--ink); font-weight: 800; }
+.due-strip {
+  background: #FBF3DC;
+  border: 1px solid #EFDFB2;
+  border-radius: 18px;
+}
+.due-strip-text { color: var(--ink); font-weight: 700; }
+.no-results { color: var(--v6-muted); }
+.juz-legend { color: var(--v6-muted); }
+.path-line { color: var(--v6-emerald-dark); font-weight: 800; }
+.stat-num {
+  font-size: 30px;
+  font-family: var(--font-head);
+  font-weight: 900;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: var(--v6-emerald-dark);
+  color: var(--v6-emerald-dark);
+}
+.xp-total {
+  font-size: 34px;
+  font-family: var(--font-head);
+  font-weight: 900;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: var(--v6-emerald-dark);
+  color: var(--v6-emerald-dark);
+}
+.stats-title { font-family: var(--font-head); font-weight: 900; color: var(--ink); }
+.juz-tile { box-shadow: 0 3px 10px rgba(6, 60, 42, 0.08); }
+.juz-tile.is-current {
+  border-color: var(--v6-gold-rich);
+  box-shadow: 0 0 0 2px rgba(217, 164, 65, 0.45), 0 6px 16px rgba(6, 60, 42, 0.1);
+}
+.app-footer { color: var(--v6-muted); }
+.app-footer .footer-note { color: var(--v6-muted); }
+
+/* ---------- Pills: white, emerald when on ---------- */
+.level-btn, .cap-mode, .cap-font, .time-btn, .stepper-btn {
+  background: #FFFFFF;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 2px solid var(--v6-line);
+  color: var(--ink);
+  font-weight: 800;
+  box-shadow: 0 2px 0 var(--v6-line);
+}
+.level-btn.is-on, .cap-mode.is-on, .cap-font.is-on,
+.time-btn.is-selected {
+  background: var(--v6-emerald);
+  border-color: var(--v6-emerald-dark);
+  color: #FFFFFF;
+  box-shadow: 0 2px 0 var(--v6-emerald-dark);
+}
+
+/* ---------- Live / practice screen on white ---------- */
+.stage-close {
+  border: 2px solid var(--v6-line);
+  color: var(--ink);
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(6, 60, 42, 0.08);
+}
+.stage-qiraat { border: 2px solid var(--v6-line); background: #FFFFFF; }
+.stage-qiraat-btn { color: var(--v6-muted); font-weight: 800; }
+.stage-qiraat-btn.is-on {
+  background: var(--v6-emerald);
+  color: #FFFFFF;
+}
+.live-ayah, .live-surah, .live-score { color: var(--ink); }
+.live-surah { font-family: var(--font-head); font-weight: 900; }
+.live-verse { color: var(--ink); }
+/* The locked model, visible: the word being recited glows gold;
+   words already heard light up emerald. Calm tints — never a game. */
+.cap-word.is-current {
+  background: #FFF1CF;
+  outline: 2px solid var(--v6-gold-rich);
+  border-radius: 12px;
+}
+.cap-word.is-good, .cap-word.is-fixed {
+  color: var(--v6-emerald-dark);
+  background: var(--v6-emerald-tint);
+  border-radius: 12px;
+  font-weight: 700;
+}
+.cap-word.is-bad {
+  color: #C0392B;
+  background: #FDECEA;
+  border-radius: 12px;
+  font-weight: 700;
+}
+#screen-live .lf-word.is-good, #screen-live .lf-words.is-fixed { color: var(--v6-emerald-dark); }
+#screen-live .lf-word.is-bad { color: #C0392B; }
+.lf-word.is-current { background: #FFF1CF; outline: 2px solid var(--v6-gold-rich); }
+.lf-word.is-good { color: var(--v6-emerald-dark); }
+.live-honest, .practice-status, .heard-line,
+.cap-mode-note, .cap-teacher-note, .verse-translation {
+  color: var(--v6-muted);
+}
+.cap-fonts-label { color: var(--ink); font-weight: 800; }
+.live-range input[type="number"], .lesson-range input[type="number"],
+.settings-row input[type="number"] {
+  background: #F2F7F3;
+  border: 2px solid var(--v6-line);
+  color: var(--ink);
+  border-radius: 12px;
+  font-weight: 800;
+}
+
+/* ---------- Teacher card: post-recitation feedback, shown ---------- */
+.teacher-card {
+  margin-top: 22px;
+  background: #FFFFFF;
+  border: 1px solid var(--v6-line);
+  border-left: 5px solid var(--v6-gold-rich);
+  border-radius: 24px;
+  box-shadow: var(--v6-shadow);
+  padding: 18px 20px;
+  text-align: left;
+}
+.teacher-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--v6-emerald-dark);
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-size: 17px;
+  letter-spacing: 0.01em;
+}
+.teacher-line { margin: 0 0 10px; color: var(--v6-muted); font-weight: 600; font-size: 16px; }
+.teacher-quote {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.45;
+  background: var(--v6-emerald-tint);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+.teacher-note { margin: 0; color: var(--v6-muted); font-weight: 600; font-size: 14px; }
+/* The recap IS the post-recitation teacher moment — same card voice. */
+.recap-card { border-top: 5px solid var(--v6-gold-rich); }
+.recap-title { font-family: var(--font-head); font-weight: 900; color: var(--ink); }
+
+/* ---------- Sheets: solid white ---------- */
+.sheet { background: #FFFFFF; }
+.sheet .read-settings, .sheet .sheet-note { background: #F7FAF7; }
+.sheet-title { font-family: var(--font-head); font-weight: 900; color: var(--ink); }
+.section-title { font-family: var(--font-head); font-weight: 900; color: var(--ink); }
+
+/* ---------- Desktop: white panel, light border ---------- */
+@media (min-width: 760px) {
+  .app {
+    background: #FFFFFF;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid var(--v6-line);
+    box-shadow: 0 24px 60px rgba(6, 60, 42, 0.08);
+  }
+}
