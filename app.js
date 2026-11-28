@@ -1956,6 +1956,10 @@
       : "Verses = ayahs covered by lessons you finish today.");
     setTxt("questText", q.juzDone ? "1 juz finished today" : q.verses + " verses today");
     setFill("questBarFill", Math.min(100, q.verses / q.target * 100));
+    /* v7: the Progress empty-state illustration shows only while the
+       week is still empty. */
+    var pea = el("progressEmptyArt");
+    if (pea) { pea.hidden = !!a.lessonsWeek; }
     setRing("questRingFill", "questRingNum", Math.min(q.verses, q.target), q.target);
     // Spec §4.2: the ring's number is the fraction ("12 / 30"), not the count.
     setTxt("questRingNum", q.verses + " / " + q.target);
@@ -2402,6 +2406,7 @@
     renderStreakCard();
     renderDueSection();
     renderAnalytics();
+    renderPathHome(); /* v7: the path home renders from the same state */
   }
 
   /* v5 Progress (spec §7): journey map + XP + badges + analytics +
@@ -2437,6 +2442,174 @@
     var passed = Math.max(0, beginnerState.currentStage - 1);
     setRing("beginnerRingFill", "beginnerRingNum", passed, 29);
     setTxt("beginnerRingNum", passed + " / 29");
+  }
+
+  /* ================= v7: THE PATH (Duolingo's signature) =================
+     A winding vertical path of circular nodes replaces the stacked
+     cards as the home. Presentation only: nodes are driven by the same
+     state the cards read (beginnerState, the three tier ranges), and
+     tapping a node calls the same start functions the card buttons
+     called (startBeginnerStage / startLesson). No progression logic,
+     storage or scoring changes. */
+  var PATH_OFFSETS = [0, 38, 58, 38, 0, -38, -58, -38];
+  var PATH_ICON_CHECK = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  var PATH_ICON_LOCK = '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>';
+  var PATH_ICON_STAR = '<svg viewBox="0 0 24 24" width="27" height="27" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>';
+
+  function pathConnector(prevOff, off, lit) {
+    /* One dashed curve segment per row: from the previous node's x at
+       the row's top edge to this node's x at the bottom edge, with
+       vertical tangents at both ends so consecutive segments join
+       smoothly. The viewBox is 200 units wide ≈ the 358px content
+       column, so x = 100 + off * 0.56; the ends tuck behind the node
+       circles (nodes paint above the line). */
+    var x0 = Math.round(100 + prevOff * 0.56), x1 = Math.round(100 + off * 0.56);
+    return '<svg class="path-link' + (lit ? " is-lit" : "") + '" viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="M ' + x0 + ' -4 C ' + x0 + ' 40, ' + x1 + ' 80, ' + x1 + ' 124" vector-effect="non-scaling-stroke"/></svg>';
+  }
+
+  /* o: {off, prevOff (null = no connector), lit, state, milestone, icon,
+        title, sub, bubble, attrs} — attrs === null renders a plain div
+        (a locked node); otherwise the node is a <button> with attrs. */
+  function pathRowHtml(o) {
+    var nodeCls = "path-node is-" + o.state + (o.milestone ? " is-milestone" : "");
+    var inner = '<span class="path-node-icon">' + o.icon + "</span>" +
+      (o.bubble ? '<span class="path-bubble">START</span>' : "");
+    var node = o.attrs === null
+      ? '<div class="' + nodeCls + '">' + inner + "</div>"
+      : '<button type="button" class="' + nodeCls + '" ' + o.attrs + ">" + inner + "</button>";
+    return '<div class="path-row">' +
+      (o.prevOff === null ? "" : pathConnector(o.prevOff, o.off, o.lit)) +
+      '<div class="path-node-wrap" style="transform: translateX(' + o.off + 'px)">' + node +
+      '<div class="path-node-label"><p class="path-node-title">' + o.title + "</p>" +
+      (o.sub ? '<p class="path-node-sub">' + o.sub + "</p>" : "") +
+      "</div></div></div>";
+  }
+
+  /* The Today path. Beginners get a window onto their 29-stage journey
+     (two stages back, five ahead — the whole path lives on the beginner
+     screen); everyone else gets today's three lessons as nodes, ending
+     at the memorization milestone. */
+  function renderPathHome() {
+    var box = el("pathHome");
+    if (!box || !quranData) { return; }
+    if (!beginnerState) { loadBeginner(); }
+    var headTitle = el("pathHeadTitle"), headSub = el("pathHeadSub");
+    var isBeginner = placement && placement.track === "beginner" &&
+      beginnerState && !beginnerState.graduated;
+    var html = "";
+    if (isBeginner) {
+      var cur = beginnerState.currentStage;
+      var doneCount = beginnerState.passed.length;
+      if (headTitle) { headTitle.textContent = "Your path"; }
+      if (headSub) {
+        headSub.textContent = "Stage " + cur + " of 29" +
+          (doneCount ? " · " + doneCount + " stage" + (doneCount > 1 ? "s" : "") + " done ✓" : "");
+      }
+      var lo = Math.max(1, cur - 2), hi = Math.min(29, cur + 5);
+      var prevOff = null;
+      for (var n = lo; n <= hi; n++) {
+        var st = BEGINNER_STAGES[n - 1];
+        var off = PATH_OFFSETS[(n - 1) % PATH_OFFSETS.length];
+        var passed = beginnerState.passed.indexOf(n) >= 0;
+        var unlocked = n === 29 ? beginnerState.graduated : stageUnlocked(n);
+        var isCurrent = n === cur && !passed;
+        var milestone = n % 5 === 0 || n === 29;
+        var nstate, icon, attrs, sub;
+        if (passed || (n === 29 && beginnerState.graduated)) {
+          nstate = "done";
+          icon = milestone ? PATH_ICON_STAR : PATH_ICON_CHECK;
+          attrs = n === 29 ? null : 'data-path-stage="' + n + '" aria-label="Review Stage ' + n + '"';
+          sub = n === 29 ? "You finished the path ✓" : "Passed ✓ · " + stagePassageLabel(st).replace(/^Practice: /, "");
+        } else if (isCurrent) {
+          nstate = "current";
+          icon = milestone ? PATH_ICON_STAR : String(n);
+          attrs = 'data-path-stage="' + n + '" aria-label="Start Stage ' + n + '"';
+          sub = stagePassageLabel(st).replace(/^Practice: /, "");
+        } else if (unlocked) {
+          nstate = "next";
+          icon = milestone ? PATH_ICON_STAR : String(n);
+          attrs = 'data-path-stage="' + n + '" aria-label="Start Stage ' + n + '"';
+          sub = stagePassageLabel(st).replace(/^Practice: /, "");
+        } else {
+          nstate = "locked"; icon = PATH_ICON_LOCK; attrs = null;
+          sub = n === 29 ? "Finish Stage 28 to graduate" : "Finish Stage " + (n - 1) + " first";
+        }
+        html += pathRowHtml({
+          off: off, prevOff: prevOff, lit: passed || isCurrent,
+          state: nstate, milestone: milestone, icon: icon, bubble: isCurrent,
+          title: "Stage " + n + " · " + st.name, sub: sub, attrs: attrs
+        });
+        prevOff = off;
+      }
+      html += '<button type="button" class="path-more-btn" data-path-goto="beginner">See your whole path &rarr;</button>';
+    } else {
+      if (headTitle) { headTitle.textContent = "Today's path"; }
+      if (headSub) { headSub.textContent = "New lesson, recent revision, old review — in that order."; }
+      var split = SPLITS[state.minutes];
+      var tiers = [
+        { key: "sabaq", name: "Sabaq", desc: "today's new lesson", r: sabaqRange(), mins: split[0], ayahWord: "new ayah" },
+        { key: "sabqi", name: "Sabqi", desc: "recent revision", r: sabqiRange(), mins: split[1], ayahWord: "ayah" },
+        { key: "manzil", name: "Manzil", desc: "old review", r: manzilRange(), mins: split[2], ayahWord: "ayah" }
+      ];
+      var prevOffT = null, currentTaken = false;
+      tiers.forEach(function (t, i) {
+        var off = PATH_OFFSETS[i % PATH_OFFSETS.length];
+        var nstate, icon, attrs, sub;
+        if (!t.r) {
+          nstate = "locked"; icon = PATH_ICON_LOCK; attrs = null;
+          sub = t.key === "sabqi"
+            ? "Finish your first lesson — revision shows here"
+            : "Finish lessons in another juz — review rotates here";
+        } else {
+          var nAy = t.r.to - t.r.from + 1;
+          sub = rangeLabel(t.r) + " — " + nAy + " " + t.ayahWord + (nAy > 1 ? "s" : "") + " · " + t.mins + " min";
+          if (t.key === "manzil" && t.r.due) {
+            var od = daysBetween(t.r.dueDate, todayStr());
+            sub = rangeLabel(t.r) + " — " + (od === 0 ? "Due today" : od === 1 ? "Overdue by 1 day" : "Overdue by " + od + " days") + " · " + t.mins + " min";
+          }
+          if (tierDoneToday(t.r)) {
+            nstate = "done"; icon = PATH_ICON_CHECK; attrs = null;
+          } else if (!currentTaken) {
+            nstate = "current"; icon = String(i + 1); attrs = 'data-path-tier="' + t.key + '"'; currentTaken = true;
+          } else {
+            nstate = "next"; icon = String(i + 1); attrs = 'data-path-tier="' + t.key + '"';
+          }
+        }
+        html += pathRowHtml({
+          off: off, prevOff: prevOffT, lit: nstate === "done" || nstate === "current",
+          state: nstate, milestone: false, icon: icon, bubble: nstate === "current",
+          title: t.name + " · " + t.desc, sub: sub, attrs: attrs
+        });
+        prevOffT = off;
+      });
+      /* The point of it all: a gold milestone at the end of today's path. */
+      var allDone = tiers.every(function (t) { return t.r && tierDoneToday(t.r); });
+      html += pathRowHtml({
+        off: PATH_OFFSETS[3], prevOff: prevOffT, lit: allDone,
+        state: allDone ? "done" : "next", milestone: true, icon: PATH_ICON_STAR,
+        bubble: false,
+        title: "Your memorization",
+        sub: "Every surah you've memorized, in one place",
+        attrs: 'data-path-goto="progress" aria-label="See your memorization"'
+      });
+    }
+    box.innerHTML = html;
+    forEach(box.querySelectorAll("[data-path-stage]"), function (b) {
+      b.addEventListener("click", function () {
+        startBeginnerStage(parseInt(b.getAttribute("data-path-stage"), 10));
+      });
+    });
+    forEach(box.querySelectorAll("[data-path-tier]"), function (b) {
+      b.addEventListener("click", function () {
+        startLesson(b.getAttribute("data-path-tier"));
+      });
+    });
+    forEach(box.querySelectorAll("[data-path-goto]"), function (b) {
+      b.addEventListener("click", function () {
+        showScreen(b.getAttribute("data-path-goto"));
+      });
+    });
   }
 
   function startLesson(tier) {
@@ -2838,6 +3011,8 @@
     el("liveFrom").value = live.from;
     el("liveTo").value = live.to;
     el("liveAyahRef").textContent = ayah.ref + " · Ayah " + (live.idx + 1) + " of " + live.ayahs.length;
+    /* v7: the lesson progress bar fills as ayahs are completed. */
+    setFill("stageProgressFill", live.ayahs.length ? (live.idx / live.ayahs.length) * 100 : 0);
     var current = liveCurrentIndex();
     var html = "";
     live.words.forEach(function (w, i) {
@@ -3387,6 +3562,7 @@
         el("recapDiagLine").textContent = data.diag;
       } else { diag.hidden = true; }
     }
+    setFill("stageProgressFill", 100); /* v7: lesson complete — the bar is full */
     var card = el("recapCard");
     if (card) { card.hidden = false; card.scrollIntoView({ behavior: "smooth", block: "start" }); }
     renderLiveHistory();
@@ -4124,38 +4300,60 @@
     var levels = ["Level 1 · Foundation", "Level 2 · Intermediate", "Level 3 · Advanced"];
     var html = "";
     levels.forEach(function (lname, li) {
-      html += '<h2 class="beginner-level-title">' + lname + "</h2>";
-      BEGINNER_STAGES.forEach(function (st) {
-        if (st.level !== li + 1) { return; }
+      /* v7: the level heading becomes a Duolingo-style section banner,
+         and the stage cards become nodes on the same winding path as
+         the Today home. The state math and the [data-stage-start]
+         wiring below are unchanged from v5 — only the markup the
+         render produces is new. */
+      var inLevel = BEGINNER_STAGES.filter(function (s) { return s.level === li + 1; });
+      var doneInLevel = inLevel.filter(function (s) {
+        return beginnerState.passed.indexOf(s.n) >= 0 || (s.n === 29 && beginnerState.graduated);
+      }).length;
+      html += '<div class="path-banner path-banner-l' + (li + 1) + '">' +
+        '<span class="path-banner-name">' + lname + "</span>" +
+        '<span class="path-banner-sub">' + doneInLevel + " of " + inLevel.length + " done</span></div>";
+      var prevOff = null;
+      inLevel.forEach(function (st) {
         var passed = beginnerState.passed.indexOf(st.n) >= 0;
         var unlocked = st.n === 29 ? beginnerState.graduated : stageUnlocked(st.n);
         var isCurrent = st.n === beginnerState.currentStage && !passed;
-        var cls = "stage-card" + (passed ? " is-passed" : "") + (isCurrent ? " is-current" : "") + (!unlocked ? " is-locked" : "");
-        html += '<div class="' + cls + '" data-stage="' + st.n + '">' +
-          '<p class="stage-kicker">Stage ' + st.n + '</p>' +
-          '<p class="stage-title">Stage ' + st.n + ' · ' + st.name + '</p>' +
-          '<p class="stage-sub">' + (st.n === 29 ? "You finished the path." : stagePassageLabel(st)) + '</p>';
+        var off = PATH_OFFSETS[(st.n - 1) % PATH_OFFSETS.length];
+        var milestone = st.n % 5 === 0 || st.n === 29;
+        var nstate, icon, attrs, sub;
         if (st.n === 29) {
-          /* v5 audit fix (Nov 8) — once graduated, Stage 29 stays
-             "Passed ✓". The old code showed "Start memorizing →" again
-             after the graduation card was dismissed, and tapping it
-             re-ran applyGraduation, resetting Sabaq to An-Naba 78:1
-             and wiping the user's real position. */
           if (beginnerState.graduated) {
-            html += '<span class="stage-state">Passed ✓</span>';
+            nstate = "done"; icon = PATH_ICON_STAR; attrs = null;
+            sub = "Passed ✓ — you finished the path";
           } else {
-            html += '<button class="primary-btn stage-btn" type="button" data-stage-start="29" disabled>Start memorizing →</button>';
+            nstate = "locked"; icon = PATH_ICON_STAR;
+            attrs = 'data-stage-start="29" disabled';
+            sub = "Finish Stage 28 to graduate";
           }
         } else if (passed) {
-          html += '<span class="stage-state">Passed ✓</span>' +
-            '<button class="ghost-btn stage-btn" type="button" data-stage-start="' + st.n + '">Review Stage ' + st.n + ' →</button>';
+          nstate = "done";
+          icon = milestone ? PATH_ICON_STAR : PATH_ICON_CHECK;
+          attrs = 'data-stage-start="' + st.n + '" aria-label="Review Stage ' + st.n + '"';
+          sub = "Passed ✓ · " + stagePassageLabel(st).replace(/^Practice: /, "");
+        } else if (isCurrent) {
+          nstate = "current";
+          icon = milestone ? PATH_ICON_STAR : String(st.n);
+          attrs = 'data-stage-start="' + st.n + '" aria-label="Start Stage ' + st.n + '"';
+          sub = stagePassageLabel(st).replace(/^Practice: /, "");
         } else if (unlocked) {
-          html += '<button class="primary-btn stage-btn" type="button" data-stage-start="' + st.n + '">' +
-            (isCurrent ? "Continue Stage " + st.n + " →" : "Start Stage " + st.n + " →") + "</button>";
+          nstate = "next";
+          icon = milestone ? PATH_ICON_STAR : String(st.n);
+          attrs = 'data-stage-start="' + st.n + '" aria-label="Start Stage ' + st.n + '"';
+          sub = stagePassageLabel(st).replace(/^Practice: /, "");
         } else {
-          html += '<span class="stage-state">Finish Stage ' + (st.n - 1) + ' first</span>';
+          nstate = "locked"; icon = PATH_ICON_LOCK; attrs = null;
+          sub = "Finish Stage " + (st.n - 1) + " first";
         }
-        html += "</div>";
+        html += pathRowHtml({
+          off: off, prevOff: prevOff, lit: passed || isCurrent || (st.n === 29 && beginnerState.graduated),
+          state: nstate, milestone: milestone, icon: icon, bubble: isCurrent,
+          title: "Stage " + st.n + " · " + st.name, sub: sub, attrs: attrs
+        });
+        prevOff = off;
       });
     });
     box.innerHTML = html;
@@ -4169,6 +4367,7 @@
     var grad = el("graduationCard");
     if (grad) { grad.hidden = !(beginnerState.graduated && !beginnerState.graduationSeen); }
   }
+
   function startBeginnerStage(n) {
     var st = BEGINNER_STAGES[n - 1];
     if (!st || !st.surah) { return false; }

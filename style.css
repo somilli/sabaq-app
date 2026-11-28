@@ -4214,3 +4214,467 @@ body {
     box-shadow: 0 24px 60px rgba(6, 60, 42, 0.08);
   }
 }
+
+/* =====================================================================
+   v7 — STRUCTURAL REVAMP (Nov 28, 2026)
+   v6 changed the paint; v7 changes the BUILDING. Same white/emerald/
+   gold + Nunito direction (locked), new structure and interaction:
+   · Today is a winding PATH of nodes (Duolingo's signature), driven
+     by the beginner stages / today's lessons — the tier cards remain
+     in the DOM for renderLesson but are no longer the interface.
+   · The front door is a landing: hero illustration, a path preview,
+     and numbered "How it works" steps.
+   · Practice is a LESSON STAGE: slim top bar with a progress bar that
+     fills per ayah, the verse as the centered hero, a big mic disc
+     with pulse rings, and feedback as a teacher panel (speech bubble
+     beside the abstract gold soundwave presence — not a face).
+   · The Mushaf / Read screens are untouched: quiet white, as locked.
+   ===================================================================== */
+
+/* ---------- Today: legacy tier cards retire from view ---------- */
+.legacy-tiers { display: none !important; }
+
+/* ---------- Today: compact header + slim quest strip ---------- */
+#screen-today .today-hello { font-size: 21px; margin-bottom: 10px; }
+#screen-today .player-bar { padding: 12px 16px; }
+#screen-today .player-bar .today-header-big { font-size: 30px; }
+#screen-today .today-xp-bar { height: 10px; margin-top: 10px; border-radius: 999px; }
+#screen-today .quest-card { padding: 12px 16px 14px; border-top: 3px solid var(--v6-gold-rich); }
+#screen-today .quest-head { margin: 0; }
+#screen-today .quest-title { font-size: 20px; margin: 2px 0 8px; }
+#screen-today .quest-body { gap: 12px; }
+#screen-today .quest-card .ring { width: 46px; height: 46px; }
+#screen-today .quest-card .ring-num { font-size: 12.5px; }
+#screen-today .quest-text { margin: 0; font-size: 16px; }
+#screen-today .quest-sub { display: none; }
+
+/* ---------- THE PATH (shared: Today home + beginner path screen) ---------- */
+.path-head { margin: 22px 0 0; }
+.path-head-title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-size: 24px;
+  color: var(--ink);
+}
+.path-head-sub { margin: 2px 0 0; color: var(--v6-muted); font-weight: 600; font-size: 15px; }
+.path-home { margin-top: 4px; }
+
+.path-row { position: relative; padding: 12px 0 2px; }
+.path-link {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.path-link path {
+  fill: none;
+  stroke: #D8E6DC;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 10;
+}
+.path-link.is-lit path { stroke: var(--v6-gold-rich); }
+
+.path-node-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.path-node {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-size: 24px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.path-node-icon { display: flex; align-items: center; justify-content: center; line-height: 0; }
+.path-node.is-done {
+  background: linear-gradient(180deg, #EDC25E 0%, var(--v6-gold-rich) 100%);
+  color: #FFFFFF;
+  box-shadow: 0 5px 0 #A87F27, 0 12px 22px rgba(168, 127, 39, 0.28);
+}
+.path-node.is-current {
+  width: 88px;
+  height: 88px;
+  font-size: 29px;
+  background: radial-gradient(circle at 32% 26%, #14A271 0%, var(--v6-emerald) 55%, var(--v6-emerald-dark) 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 0 var(--v6-emerald-dark), 0 16px 30px rgba(6, 95, 70, 0.32);
+}
+.path-node.is-current::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 3px solid rgba(11, 122, 85, 0.45);
+  pointer-events: none;
+  animation: v7-ring 1.8s ease-out infinite;
+}
+.path-node.is-next {
+  background: #FFFFFF;
+  border: 3px solid var(--v6-emerald);
+  color: var(--v6-emerald-dark);
+  box-shadow: 0 5px 0 var(--v6-line), 0 10px 20px rgba(6, 60, 42, 0.08);
+}
+.path-node.is-locked {
+  background: #E8F0EB;
+  color: #9DB4A6;
+  box-shadow: 0 5px 0 #D3E0D7;
+  cursor: default;
+}
+.path-node.is-milestone { outline: 3px solid var(--v6-gold-rich); outline-offset: 3px; }
+.path-node.is-locked.is-milestone { outline-color: #D8E6DC; }
+button.path-node:active { transform: translateY(3px); }
+button.path-node.is-done:active { box-shadow: 0 2px 0 #A87F27, 0 6px 12px rgba(168, 127, 39, 0.25); }
+button.path-node.is-current:active { box-shadow: 0 2px 0 var(--v6-emerald-dark), 0 8px 16px rgba(6, 95, 70, 0.28); }
+button.path-node.is-next:active { box-shadow: 0 2px 0 var(--v6-line); }
+.path-node:disabled { cursor: default; }
+
+.path-bubble {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #FFFFFF;
+  color: var(--v6-emerald-dark);
+  border: 2px solid var(--v6-line);
+  border-radius: 999px;
+  padding: 3px 11px;
+  font-family: var(--font-head);
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+  box-shadow: var(--v6-shadow);
+  z-index: 2;
+  animation: v7-bob 1.6s ease-in-out infinite;
+}
+.path-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  background: #FFFFFF;
+  border-right: 2px solid var(--v6-line);
+  border-bottom: 2px solid var(--v6-line);
+  transform: translateX(-50%) rotate(45deg);
+}
+.path-node-label { text-align: center; max-width: 196px; }
+.path-node-title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-size: 16.5px;
+  color: var(--ink);
+}
+.path-node-sub { margin: 1px 0 0; color: var(--v6-muted); font-weight: 600; font-size: 13.5px; line-height: 1.35; }
+
+.path-more-btn {
+  display: block;
+  margin: 16px auto 4px;
+  min-height: 52px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 2px solid var(--v6-line);
+  color: var(--v6-emerald-dark);
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 2px 0 var(--v6-line);
+  cursor: pointer;
+}
+.path-more-btn:active { transform: translateY(2px); box-shadow: none; }
+
+/* Level banners on the beginner path screen */
+.path-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 18px;
+  padding: 14px 18px;
+  margin: 20px 0 4px;
+  color: #FFFFFF;
+  box-shadow: var(--v6-shadow);
+}
+.path-banner:first-child { margin-top: 6px; }
+.path-banner-name { font-family: var(--font-head); font-weight: 900; font-size: 18px; }
+.path-banner-sub { font-weight: 700; font-size: 13.5px; color: rgba(255, 255, 255, 0.88); }
+.path-banner-l1 { background: linear-gradient(135deg, #0E8A5F 0%, var(--v6-emerald-dark) 100%); }
+.path-banner-l2 { background: linear-gradient(135deg, #C99B3F 0%, #A87F27 100%); }
+.path-banner-l3 { background: linear-gradient(135deg, #0C3B2C 0%, var(--v6-emerald-dark) 100%); }
+
+/* ---------- Front door: hero, path preview, how it works ---------- */
+.hero-art {
+  display: block;
+  width: 100%;
+  max-width: 430px;
+  height: auto;
+  margin: 16px auto 2px;
+}
+.path-preview { margin: 28px auto 2px; max-width: 430px; }
+.pp-nodes { display: flex; align-items: center; gap: 6px; }
+.pp-node {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #E8F0EB;
+  color: #9DB4A6;
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-size: 14px;
+}
+.pp-node.is-done { background: linear-gradient(180deg, #EDC25E 0%, var(--v6-gold-rich) 100%); color: #FFFFFF; }
+.pp-node.is-current {
+  width: 42px;
+  height: 42px;
+  background: var(--v6-emerald);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px var(--v6-emerald-tint);
+}
+.pp-node.is-milestone { background: #FFFFFF; border: 2.5px solid var(--v6-gold-rich); color: var(--v6-gold-rich); }
+.pp-link { flex: 1 1 auto; border-top: 4px dotted #D5E4DA; }
+.pp-link.is-lit { border-top-color: var(--v6-gold-rich); }
+.pp-caption { text-align: center; color: var(--v6-muted); font-weight: 600; font-size: 14.5px; margin: 9px 0 0; }
+
+.how-steps { margin-top: 28px; text-align: left; display: flex; flex-direction: column; gap: 12px; }
+.how-title { margin: 0 0 2px; font-family: var(--font-head); font-weight: 900; font-size: 21px; color: var(--ink); }
+.how-step {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: #FFFFFF;
+  border: 1px solid var(--v6-line);
+  border-radius: 24px;
+  box-shadow: var(--v6-shadow);
+  padding: 16px 18px;
+}
+.how-num {
+  position: absolute;
+  top: -10px;
+  left: -4px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--v6-gold-rich);
+  color: #FFFFFF;
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(168, 127, 39, 0.4);
+}
+.how-step .intro-card-icon { margin-bottom: 0; flex: 0 0 auto; }
+.how-step-text { flex: 1 1 auto; min-width: 0; padding-top: 5px; }
+
+/* ---------- Lesson stage: slim top bar + progress ---------- */
+#screen-live .stage-topbar { align-items: flex-start; gap: 10px; margin-bottom: 4px; }
+#screen-live .stage-close { width: 44px; height: 44px; font-size: 24px; }
+.stage-progress-wrap { flex: 1 1 auto; min-width: 0; padding-top: 3px; }
+.stage-progress {
+  height: 14px;
+  border-radius: 999px;
+  background: #E3EEE7;
+  overflow: hidden;
+}
+.stage-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--v6-emerald), var(--v6-gold-rich));
+  transition: width 0.5s ease;
+}
+.stage-progress-wrap .live-ayah {
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--v6-muted);
+}
+#screen-live .stage-qiraat-btn { min-height: 44px; }
+
+/* ---------- Lesson stage: the verse is the hero ---------- */
+.stage-hero {
+  background: #FFFBF1;
+  border: 1px solid #F0E4C3;
+  border-radius: 26px;
+  box-shadow: var(--v6-shadow);
+  padding: 16px 16px 12px;
+  margin: 10px 0 2px;
+}
+.stage-hero .live-surah { text-align: center; margin: 0 0 2px; font-size: 17px; color: var(--v6-emerald-dark); }
+#screen-live .live-verse.cap-line { font-size: 37px; text-align: center; margin-top: 4px; }
+.stage-hero .cap-detail { margin-top: 10px; }
+.stage-hero .verse-translation { text-align: center; margin-bottom: 0; }
+.stage-hero .live-score { text-align: center; font-weight: 800; color: var(--v6-emerald-dark); margin: 8px 0 2px; }
+#screen-live .cap-teacher {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-height: 52px;
+  margin: 16px auto 0;
+  padding: 0 24px;
+}
+#screen-live .cap-teacher-note { text-align: center; }
+
+/* ---------- Lesson stage: the big mic disc ---------- */
+.stage-mic-zone { text-align: center; margin-top: 4px; }
+#screen-live .mic-btn, #screen-placement .mic-btn {
+  width: 112px;
+  height: 112px;
+  margin-top: 20px;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(217, 164, 65, 0.55),
+    0 6px 0 var(--v6-emerald-dark),
+    0 18px 34px rgba(6, 95, 70, 0.30);
+}
+#screen-live .mic-icon, #screen-placement .mic-icon { font-size: 38px; }
+#screen-live .mic-text, #screen-placement .mic-text { font-size: 12.5px; }
+#screen-live .mic-btn:active:not(:disabled), #screen-placement .mic-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 3px rgba(217, 164, 65, 0.55), 0 2px 0 var(--v6-emerald-dark), 0 10px 20px rgba(6, 95, 70, 0.28);
+}
+/* Listening: stay emerald (calm, never a game) — two pulse rings. */
+#screen-live .mic-btn.is-listening, #screen-placement .mic-btn.is-listening {
+  background: radial-gradient(circle at 32% 26%, #14A271 0%, var(--v6-emerald) 55%, var(--v6-emerald-dark) 100%);
+  animation: none;
+  box-shadow: 0 0 0 3px rgba(217, 164, 65, 0.55),
+    0 6px 0 var(--v6-emerald-dark),
+    0 18px 34px rgba(6, 95, 70, 0.30);
+}
+#screen-live .mic-btn.is-listening::before, #screen-placement .mic-btn.is-listening::before,
+#screen-live .mic-btn.is-listening::after, #screen-placement .mic-btn.is-listening::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 3px solid rgba(11, 122, 85, 0.5);
+  pointer-events: none;
+  animation: v7-mic-ring 1.9s ease-out infinite;
+}
+#screen-live .mic-btn.is-listening::after, #screen-placement .mic-btn.is-listening::after {
+  animation-delay: 0.95s;
+}
+#screen-live .live-honest { max-width: 340px; margin: 16px auto 10px; font-size: 13.5px; }
+
+/* ---------- Lesson stage: teacher panel (speech bubble) ---------- */
+.teacher-panel { display: flex; gap: 12px; align-items: flex-start; margin-top: 24px; }
+.teacher-presence {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  margin-top: 8px;
+  background: linear-gradient(180deg, #F4CE6B 0%, var(--v6-gold-rich) 100%);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(168, 127, 39, 0.38);
+}
+.teacher-bubble {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  background: #FFFFFF;
+  border: 1px solid var(--v6-line);
+  border-radius: 22px;
+  box-shadow: var(--v6-shadow);
+  padding: 16px 18px;
+  text-align: left;
+}
+.teacher-bubble::before {
+  content: "";
+  position: absolute;
+  left: -7.5px;
+  top: 26px;
+  width: 14px;
+  height: 14px;
+  background: #FFFFFF;
+  border-left: 1px solid var(--v6-line);
+  border-bottom: 1px solid var(--v6-line);
+  transform: rotate(45deg);
+}
+.teacher-bubble .teacher-kicker { margin-top: 0; }
+
+/* ---------- Lesson stage: tools + recap ---------- */
+.stage-tools { margin-top: 28px; border-top: 2px dashed var(--v6-line); padding-top: 14px; }
+.stage-tools-title {
+  margin: 0 0 10px;
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--v6-muted);
+}
+.stage-tools .live-range { margin-top: 0; }
+.recap-art { text-align: center; margin: 0 0 4px; }
+.recap-art svg { width: 200px; max-width: 82%; height: auto; }
+/* When the recap replaces the stage, the stage wrappers go too. */
+#screen-live.show-recap .stage-hero,
+#screen-live.show-recap .stage-mic-zone,
+#screen-live.show-recap .stage-tools { display: none; }
+
+/* ---------- Progress: empty state ---------- */
+.progress-empty-art { text-align: center; padding: 10px 0 2px; }
+.progress-empty-art svg { width: 220px; max-width: 84%; height: auto; }
+.progress-empty-text {
+  margin: 6px auto 0;
+  max-width: 300px;
+  color: var(--v6-muted);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* ---------- Motion ---------- */
+@keyframes v7-ring {
+  0% { transform: scale(0.94); opacity: 0.9; }
+  100% { transform: scale(1.14); opacity: 0; }
+}
+@keyframes v7-bob {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-4px); }
+}
+@keyframes v7-mic-ring {
+  0% { transform: scale(1); opacity: 0.85; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .path-node.is-current::after, .path-bubble,
+  #screen-live .mic-btn.is-listening::before, #screen-live .mic-btn.is-listening::after,
+  #screen-placement .mic-btn.is-listening::before, #screen-placement .mic-btn.is-listening::after {
+    animation: none;
+  }
+  .stage-progress-fill { transition: none; }
+}
+
+/* v7 fix: the v5.1 rail behind the old stage cards retires — the new
+   path draws its own connectors. */
+.beginner-levels::before { display: none; }

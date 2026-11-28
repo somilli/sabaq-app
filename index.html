@@ -59,32 +59,88 @@
     <p class="intro-basmala-en">In the name of Allah, the All-Merciful, the All-Gracious</p>
     <h1 class="intro-title">Sabaq</h1>
     <p class="intro-tag">Memorize the Quran, one verse at a time.</p>
+    <!-- v7: hero illustration — an open Quran on a rehal, sound rising
+         from its pages. Flat, rounded, warm; no people (casting is an
+         open call), and no illustration ever touches real Quran text —
+         the page lines are plain marks, not script. -->
+    <svg class="hero-art" viewBox="0 0 340 214" role="img" aria-label="An open Quran on a wooden stand, with sound rising from its pages">
+      <rect x="10" y="8" width="320" height="198" rx="36" fill="#E9F5EE"/>
+      <circle cx="288" cy="40" r="26" fill="#F7E7BC"/>
+      <circle cx="50" cy="170" r="18" fill="#F7E7BC" opacity="0.7"/>
+      <path d="M58 40l3.4 9.4L71 52.8l-9.6 3.4L58 65.6l-3.4-9.4L45 52.8l9.6-3.4z" fill="#D9A441"/>
+      <path d="M294 104l2.5 6.9 6.9 2.5-6.9 2.5-2.5 6.9-2.5-6.9-6.9-2.5 6.9-2.5z" fill="#D9A441" opacity="0.85"/>
+      <path d="M248 26l2.1 5.7 5.7 2.1-5.7 2.1-2.1 5.7-2.1-5.7-5.7-2.1 5.7-2.1z" fill="#0B7A55" opacity="0.5"/>
+      <g fill="#0B7A55">
+        <rect x="126" y="60" width="9" height="22" rx="4.5"/>
+        <rect x="143" y="50" width="9" height="40" rx="4.5" fill="#D9A441"/>
+        <rect x="160" y="42" width="9" height="56" rx="4.5"/>
+        <rect x="177" y="50" width="9" height="40" rx="4.5" fill="#D9A441"/>
+        <rect x="194" y="60" width="9" height="22" rx="4.5"/>
+      </g>
+      <g stroke="#B08134" stroke-width="10" stroke-linecap="round">
+        <path d="M116 198 L208 126"/>
+        <path d="M224 198 L132 126"/>
+      </g>
+      <path d="M170 96 C150 82 118 78 92 84 L92 142 C118 136 150 140 170 154 C190 140 222 136 248 142 L248 84 C222 78 190 82 170 96 Z" fill="#FFFBEE" stroke="#D9A441" stroke-width="3"/>
+      <path d="M170 96 L170 154" stroke="#D9A441" stroke-width="3"/>
+      <g stroke="#DCC488" stroke-width="5" stroke-linecap="round">
+        <path d="M106 102 h44"/><path d="M106 116 h44"/><path d="M106 130 h30"/>
+        <path d="M190 102 h44"/><path d="M190 116 h44"/><path d="M190 130 h30"/>
+      </g>
+    </svg>
     <p class="screen-sub">Recite out loud — each verse lights up as you say it, and your teacher tells you exactly what to fix. We start at your level. It&rsquo;s free to begin.</p>
     <button class="primary-btn intro-guest" type="button" id="introGuestBtn">Get started — find your level</button>
     <p class="hint" id="signinNote" hidden>Accounts are on the way — for now, tap Get started and your progress stays on this device.</p>
     <p class="hint">Free to start &middot; free for anyone who can&rsquo;t pay</p>
 
-    <div class="intro-cards">
-      <div class="intro-card">
+    <!-- v7: a taste of the path — the journey is the product -->
+    <div class="path-preview" aria-hidden="true">
+      <div class="pp-nodes">
+        <span class="pp-node is-done"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+        <span class="pp-link is-lit"></span>
+        <span class="pp-node is-done"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+        <span class="pp-link is-lit"></span>
+        <span class="pp-node is-current">3</span>
+        <span class="pp-link"></span>
+        <span class="pp-node"></span>
+        <span class="pp-link"></span>
+        <span class="pp-node is-milestone"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg></span>
+      </div>
+      <p class="pp-caption">Your path is already drawn — one stage at a time.</p>
+    </div>
+
+    <!-- v7: How it works — three numbered steps -->
+    <div class="how-steps">
+      <p class="how-title">How it works</p>
+      <div class="how-step">
+        <span class="how-num" aria-hidden="true">1</span>
         <span class="intro-card-icon intro-card-icon-emerald" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg>
+        </span>
+        <div class="how-step-text">
+          <p class="intro-card-title">Find your level</p>
+          <p class="intro-card-text">Recite four short verses — we start you exactly where you belong.</p>
+        </div>
+      </div>
+      <div class="how-step">
+        <span class="how-num" aria-hidden="true">2</span>
+        <span class="intro-card-icon intro-card-icon-gold" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>
         </span>
-        <p class="intro-card-title">Recite, and it lights up</p>
-        <p class="intro-card-text">Every word glows as you recite it, so you always know where you are.</p>
+        <div class="how-step-text">
+          <p class="intro-card-title">Recite, and it lights up</p>
+          <p class="intro-card-text">Every word glows as you recite it, so you always know where you are.</p>
+        </div>
       </div>
-      <div class="intro-card">
-        <span class="intro-card-icon intro-card-icon-gold" aria-hidden="true">
+      <div class="how-step">
+        <span class="how-num" aria-hidden="true">3</span>
+        <span class="intro-card-icon intro-card-icon-emerald" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
         </span>
-        <p class="intro-card-title">A teacher in your ear</p>
-        <p class="intro-card-text">When you finish, your teacher speaks — calm, specific, one fix at a time.</p>
-      </div>
-      <div class="intro-card">
-        <span class="intro-card-icon intro-card-icon-emerald" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
-        </span>
-        <p class="intro-card-title">Built for memorizing</p>
-        <p class="intro-card-text">Short daily lessons, smart review, and your surahs add up — that&rsquo;s the whole point.</p>
+        <div class="how-step-text">
+          <p class="intro-card-title">Your teacher tells you what to fix</p>
+          <p class="intro-card-text">When you finish a verse, your teacher speaks — calm, specific, one fix at a time.</p>
+        </div>
       </div>
     </div>
     <p class="intro-reciters">Learn with the voices of <strong>Yasser Al-Dosari</strong>, <strong>Al-Minshawi</strong>, <strong>Abdul Basit</strong> and <strong>Saad Al-Ghamdi</strong>.</p>
@@ -161,6 +217,17 @@
       <div class="due-list" id="dueList" hidden></div>
     </div>
 
+    <!-- v7: THE PATH is the home now — a winding journey of nodes
+         (Duolingo's signature), rendered by renderPathHome() in app.js.
+         The v5/v6 tier cards below still exist in the DOM (renderLesson
+         writes into them) but are no longer the interface. -->
+    <div class="path-head">
+      <p class="path-head-title" id="pathHeadTitle">Your path</p>
+      <p class="path-head-sub" id="pathHeadSub"></p>
+    </div>
+    <div class="path-home" id="pathHome"></div>
+
+    <div class="legacy-tiers" aria-hidden="true">
     <!-- v5: beginner card — only for placed beginners -->
     <div class="tier-card beginner-card" id="beginnerCard" hidden>
       <p class="tier-kicker">Your path</p>
@@ -219,6 +286,7 @@
         <button class="primary-btn tier-start" type="button" id="tierManzilStart" disabled>Start Manzil &rarr;</button>
       </div>
     </div>
+    </div><!-- /legacy-tiers (v7: kept for renderLesson, not shown) -->
 
     <!-- v5: compact lesson settings row (the old Time screen, folded in) -->
     <div class="today-settings" id="todaySettings">
@@ -330,6 +398,22 @@
           <span class="stat-label">Due now</span>
         </div>
       </div>
+      <!-- v7: empty-state illustration — shown only while no lesson
+           has been finished yet (toggled in renderAnalytics). -->
+      <div class="progress-empty-art" id="progressEmptyArt" hidden>
+        <svg viewBox="0 0 220 96" role="img" aria-label="An open book waiting at the start of a dotted path">
+          <path d="M8 74 C 58 14, 118 96, 168 44 C 186 26, 200 28, 210 32" fill="none" stroke="#BFDECD" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.1 12"/>
+          <circle cx="10" cy="72" r="6" fill="#0B7A55"/>
+          <path d="M110 32 C100 24 84 22 72 25 L72 58 C84 55 100 57 110 65 C120 57 136 55 148 58 L148 25 C136 22 120 24 110 32 Z" fill="#FFFBEE" stroke="#D9A441" stroke-width="2.5"/>
+          <path d="M110 32 L110 65" stroke="#D9A441" stroke-width="2.5"/>
+          <g stroke="#DCC488" stroke-width="3.5" stroke-linecap="round">
+            <path d="M81 36 h20"/><path d="M81 45 h20"/>
+            <path d="M119 36 h20"/><path d="M119 45 h20"/>
+          </g>
+          <path d="M196 12l2.6 7.1 7.1 2.6-7.1 2.6-2.6 7.1-2.6-7.1-7.1-2.6 7.1-2.6z" fill="#D9A441"/>
+        </svg>
+        <p class="progress-empty-text">Your book is open and your path is waiting. Finish one lesson and your week appears here.</p>
+      </div>
       <p class="stats-note" id="statsNote">Nothing yet — finish a lesson and your week shows here.</p>
     </div>
 
@@ -370,75 +454,56 @@
     </div>
   </section>
 
-  <!-- ============ LESSON STAGE (v5 full-screen) ============ -->
+  <!-- ============ LESSON STAGE (v7: Duolingo-format lesson stage) ============
+       Slim top bar (close + lesson progress bar + ayah ref), the verse as
+       the centered hero, a big mic disc, then the teacher panel. All IDs,
+       classes and wiring are the v5/v6 ones — only the arrangement and the
+       presentation changed. Tools (range / modes / script / hold) live in
+       their own section under the stage. -->
   <section class="screen" id="screen-live" data-screen="live" aria-label="Live feedback">
     <div class="stage-topbar">
       <button class="stage-close" type="button" id="liveCloseX" aria-label="Close lesson">&times;</button>
-      <p class="live-ayah" id="liveAyahRef">Al-Fatiha 1:1 &middot; Ayah 1 of 5</p>
+      <div class="stage-progress-wrap">
+        <div class="stage-progress" aria-hidden="true"><span class="stage-progress-fill" id="stageProgressFill"></span></div>
+        <p class="live-ayah" id="liveAyahRef">Al-Fatiha 1:1 &middot; Ayah 1 of 5</p>
+      </div>
       <span class="stage-qiraat" role="group" aria-label="Reading">
         <button type="button" class="stage-qiraat-btn is-on" data-qiraat-mini="hafs">Hafs</button>
         <button type="button" class="stage-qiraat-btn" data-qiraat-mini="warsh">Warsh</button>
       </span>
     </div>
 
-    <div class="live-range">
+    <!-- The verse is the hero of the stage: big, centered, quiet. -->
+    <div class="stage-hero">
       <p class="live-surah" id="liveSurahLine">Al-Fatiha</p>
-      <span class="live-range-fields">
-        <label for="liveFrom">Ayahs</label>
-        <input type="number" id="liveFrom" min="1" value="1" aria-label="From ayah" />
-        &ndash;
-        <input type="number" id="liveTo" min="1" value="5" aria-label="To ayah" />
-        <button class="ghost-btn live-apply" type="button" id="liveApplyRange">Apply</button>
-      </span>
-      <button class="ghost-btn live-apply" type="button" id="liveChangeSurah">Change surah</button>
-    </div>
-
-    <div class="cap-modes" role="group" aria-label="How to learn">
-      <button class="cap-mode is-on" type="button" data-capmode="beginner">Beginner</button>
-      <button class="cap-mode" type="button" data-capmode="medium">Medium</button>
-      <button class="cap-mode" type="button" data-capmode="harder">Harder</button>
-      <button class="cap-mode" type="button" data-capmode="diagnostic">Diagnostic</button>
-    </div>
-    <p class="cap-mode-note" id="capModeNote">Full caption on screen — words light up gold as you recite them.</p>
-
-    <div class="cap-fonts" role="group" aria-label="Quran font">
-      <span class="cap-fonts-label">Script</span>
-      <button class="cap-font is-on" type="button" data-capfont="uthmani">Uthmani</button>
-      <button class="cap-font" type="button" data-capfont="alkalami">West African</button>
-      <button class="cap-font" type="button" data-capfont="kufi">Kufic</button>
+      <p class="live-verse cap-line" id="liveVerse" dir="rtl" lang="ar"></p>
+      <div class="cap-detail" id="capDetail" hidden>
+        <div class="cap-detail-pills" id="capDetailPills"></div>
+        <div class="cap-detail-ar" id="capDetailAr" dir="rtl" lang="ar"></div>
+        <div class="cap-detail-gloss" id="capDetailGloss"></div>
+        <div class="cap-detail-state" id="capDetailState"></div>
+      </div>
+      <p class="verse-translation" id="liveTranslit"></p>
+      <p class="live-score" id="liveScoreLine">Heard 0 of 7 words</p>
     </div>
 
     <button class="ghost-btn cap-teacher" type="button" id="liveTeacherBtn">&#9654; Listen to your teacher</button>
     <p class="cap-teacher-note" id="liveTeacherNote">Hear line 1 first, up to 3 times — then you recite.</p>
 
-    <p class="live-verse cap-line" id="liveVerse" dir="rtl" lang="ar"></p>
-    <div class="cap-detail" id="capDetail" hidden>
-      <div class="cap-detail-pills" id="capDetailPills"></div>
-      <div class="cap-detail-ar" id="capDetailAr" dir="rtl" lang="ar"></div>
-      <div class="cap-detail-gloss" id="capDetailGloss"></div>
-      <div class="cap-detail-state" id="capDetailState"></div>
+    <div class="stage-mic-zone">
+      <button class="mic-btn" type="button" id="liveMicBtn" aria-label="Tap and recite">
+        <span class="mic-icon" aria-hidden="true">&#127908;</span>
+        <span class="mic-text" id="liveMicBtnText">Tap and recite</span>
+      </button>
+      <!-- Honest line: small, under the mic (spec §5.1) — moved here Nov 8;
+           at the top of the stage it was a grey box that pushed the caption,
+           the word card and the mic below the fold. -->
+      <p class="live-honest">Word check only — it does not check tajweed. The ear can mishear, so a red word is a question, not a verdict. Tap a red word to see what it heard, or dismiss the flag.</p>
+      <p class="ear-line" id="liveEarLine" hidden></p>
+      <p class="practice-status" id="liveStatus" aria-live="polite"></p>
+      <p class="heard-line interim" id="liveInterimLine" hidden><strong>Listening&hellip;</strong> <span id="liveInterimText"></span></p>
+      <p class="heard-line" id="liveHeardLine" hidden><strong>What I heard:</strong> <span id="liveHeardText"></span></p>
     </div>
-    <p class="verse-translation" id="liveTranslit"></p>
-    <p class="live-score" id="liveScoreLine">Heard 0 of 7 words</p>
-
-    <button class="mic-btn" type="button" id="liveMicBtn" aria-label="Tap and recite">
-      <span class="mic-icon" aria-hidden="true">&#127908;</span>
-      <span class="mic-text" id="liveMicBtnText">Tap and recite</span>
-    </button>
-    <!-- Honest line: small, under the mic (spec §5.1) — moved here Nov 8;
-         at the top of the stage it was a grey box that pushed the caption,
-         the word card and the mic below the fold. -->
-    <p class="live-honest">Word check only — it does not check tajweed. The ear can mishear, so a red word is a question, not a verdict. Tap a red word to see what it heard, or dismiss the flag.</p>
-    <p class="ear-line" id="liveEarLine" hidden></p>
-    <p class="practice-status" id="liveStatus" aria-live="polite"></p>
-    <p class="heard-line interim" id="liveInterimLine" hidden><strong>Listening&hellip;</strong> <span id="liveInterimText"></span></p>
-    <p class="heard-line" id="liveHeardLine" hidden><strong>What I heard:</strong> <span id="liveHeardText"></span></p>
-
-    <div class="live-toggle-row">
-      <span class="live-toggle-label">Don&rsquo;t move on until it&rsquo;s fixed</span>
-      <button class="toolbar-btn live-toggle" type="button" id="liveHoldToggle" aria-pressed="false">Off</button>
-    </div>
-    <p class="live-hold-note" id="liveHoldNote" hidden>Fix the red words to move on — or turn this off.</p>
 
     <div class="live-nav">
       <button class="ghost-btn" type="button" id="livePrevBtn">&larr; Prev</button>
@@ -459,17 +524,58 @@
       </div>
     </div>
 
-    <!-- v6 (design layer): the locked feedback model, shown — after the
-         recitation ends, a teacher voice speaks, calm and specific.
-         Static example card; the live checker wiring is unchanged. -->
-    <div class="teacher-card" id="teacherCard">
-      <p class="teacher-kicker">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>
-        Your teacher listened
-      </p>
-      <p class="teacher-line">When you finish a verse, your teacher tells you exactly what to fix — like this:</p>
-      <p class="teacher-quote">&ldquo;You held this madd a little long — try it shorter. Your <span lang="ar">م</span> was clear. Once more, from the top.&rdquo;</p>
-      <p class="teacher-note">Corrections always come after you finish — never in the middle of a verse.</p>
+    <!-- v7: the teacher panel — a speech bubble beside the abstract gold
+         soundwave presence (NOT a character face; the avatar's form is a
+         later call). The locked model, shown: feedback arrives AFTER the
+         recitation, spoken like a teacher on a call. Static example card;
+         the live checker wiring is unchanged. -->
+    <div class="teacher-panel" id="teacherCard">
+      <span class="teacher-presence" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>
+      </span>
+      <div class="teacher-bubble">
+        <p class="teacher-kicker">Your teacher listened</p>
+        <p class="teacher-line">When you finish a verse, your teacher tells you exactly what to fix — like this:</p>
+        <p class="teacher-quote">&ldquo;You held this madd a little long — try it shorter. Your <span lang="ar">م</span> was clear. Once more, from the top.&rdquo;</p>
+        <p class="teacher-note">Corrections always come after you finish — never in the middle of a verse.</p>
+      </div>
+    </div>
+
+    <!-- Lesson tools: the v5 controls, gathered under the stage. -->
+    <div class="stage-tools">
+      <p class="stage-tools-title">Lesson tools</p>
+
+      <div class="live-range">
+        <span class="live-range-fields">
+          <label for="liveFrom">Ayahs</label>
+          <input type="number" id="liveFrom" min="1" value="1" aria-label="From ayah" />
+          &ndash;
+          <input type="number" id="liveTo" min="1" value="5" aria-label="To ayah" />
+          <button class="ghost-btn live-apply" type="button" id="liveApplyRange">Apply</button>
+        </span>
+        <button class="ghost-btn live-apply" type="button" id="liveChangeSurah">Change surah</button>
+      </div>
+
+      <div class="cap-modes" role="group" aria-label="How to learn">
+        <button class="cap-mode is-on" type="button" data-capmode="beginner">Beginner</button>
+        <button class="cap-mode" type="button" data-capmode="medium">Medium</button>
+        <button class="cap-mode" type="button" data-capmode="harder">Harder</button>
+        <button class="cap-mode" type="button" data-capmode="diagnostic">Diagnostic</button>
+      </div>
+      <p class="cap-mode-note" id="capModeNote">Full caption on screen — words light up gold as you recite them.</p>
+
+      <div class="cap-fonts" role="group" aria-label="Quran font">
+        <span class="cap-fonts-label">Script</span>
+        <button class="cap-font is-on" type="button" data-capfont="uthmani">Uthmani</button>
+        <button class="cap-font" type="button" data-capfont="alkalami">West African</button>
+        <button class="cap-font" type="button" data-capfont="kufi">Kufic</button>
+      </div>
+
+      <div class="live-toggle-row">
+        <span class="live-toggle-label">Don&rsquo;t move on until it&rsquo;s fixed</span>
+        <button class="toolbar-btn live-toggle" type="button" id="liveHoldToggle" aria-pressed="false">Off</button>
+      </div>
+      <p class="live-hold-note" id="liveHoldNote" hidden>Fix the red words to move on — or turn this off.</p>
     </div>
 
     <!-- v5 recap — replaces the stage when the lesson ends -->
@@ -481,6 +587,21 @@
         <svg viewBox="0 0 72 72" width="72" height="72">
           <circle class="rc-circle" cx="36" cy="36" r="34"></circle>
           <path class="rc-check" d="M22 37 L32 47 L50 27"></path>
+        </svg>
+      </div>
+      <!-- v7: celebration illustration — an open book with a rising star.
+           It sits above the recap words, never over Quran text. -->
+      <div class="recap-art" aria-hidden="true">
+        <svg viewBox="0 0 220 92">
+          <path d="M110 40 C100 32 84 30 72 33 L72 64 C84 61 100 63 110 70 C120 63 136 61 148 64 L148 33 C136 30 120 32 110 40 Z" fill="#FFFBEE" stroke="#D9A441" stroke-width="2.5"/>
+          <path d="M110 40 L110 70" stroke="#D9A441" stroke-width="2.5"/>
+          <g stroke="#DCC488" stroke-width="3.5" stroke-linecap="round">
+            <path d="M81 44 h20"/><path d="M81 53 h20"/>
+            <path d="M119 44 h20"/><path d="M119 53 h20"/>
+          </g>
+          <path d="M110 2l2.8 7.6 7.6 2.8-7.6 2.8-2.8 7.6-2.8-7.6-7.6-2.8 7.6-2.8z" fill="#D9A441"/>
+          <path d="M52 14l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="#0B7A55" opacity="0.55"/>
+          <path d="M168 16l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="#0B7A55" opacity="0.55"/>
         </svg>
       </div>
       <h2 class="recap-title" id="recapTitle">Lesson done</h2>
