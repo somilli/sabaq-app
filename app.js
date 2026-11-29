@@ -1354,13 +1354,27 @@
       var today = todayStr();
       var accuracy = Math.round(result.heard / result.total * 100);
       var grade = gradeForAccuracy(accuracy);
+      /* Audit fix (Nov 29): coverage is a claim — "you have covered
+         this ayah" — so it is earned per ayah, only where the ear
+         heard at least one word. Before, finishing a lesson marked
+         the WHOLE range covered: tap Next through four ayahs, say
+         one word on the fifth, and the journey map, the surah/juz
+         finishes (+500/+5,000 XP) and the quest all banked verses
+         that were never recited. Ayahs with no per-ayah record (old
+         callers) earn no coverage. */
+      var heardAyahs = 0;
+      for (var ca = from; ca <= to; ca++) {
+        if (result.perAyah && result.perAyah[ca] > 0) {
+          markCoverage(surah, ca, ca);
+          heardAyahs++;
+        }
+      }
       recordLessonLog({ date: today, heard: result.heard, total: result.total,
-                        surah: surah, from: from, to: to, ts: Date.now() });
+                        surah: surah, from: from, to: to, ayahsHeard: heardAyahs, ts: Date.now() });
       recordStreakDay(today);
       progressTotals.wordsHeard += result.heard;
       progressTotals.lessons += 1;
       saveTotals();
-      markCoverage(surah, from, to);
       saveJuzCoverage();
       saveSurahCoverage();
       bankXpFinishes(surah, from, to, today);
@@ -1806,7 +1820,9 @@
   function versesToday(today) {
     var n = 0;
     lessonLog.forEach(function (e) {
-      if (e.date === today) { n += (e.to - e.from + 1); }
+      /* Nov 29 audit fix: count ayahs the ear actually heard words in
+         (stored on new entries); older entries keep the range count. */
+      if (e.date === today) { n += (typeof e.ayahsHeard === "number") ? e.ayahsHeard : (e.to - e.from + 1); }
     });
     return n;
   }
@@ -1840,15 +1856,17 @@
     live.lessonStats.perAyah[live.idx] = { heard: heard, total: live.words.length };
   }
   function lessonTotals() {
-    var heard = 0, total = 0;
+    var heard = 0, total = 0, perAyah = {};
     if (live && live.lessonStats) {
       Object.keys(live.lessonStats.perAyah).forEach(function (k) {
         var e = live.lessonStats.perAyah[k];
         heard += e.heard;
         total += e.total;
+        var ayah = live.ayahs[parseInt(k, 10)];
+        if (ayah) { perAyah[ayah.numberInSurah] = e.heard; }
       });
     }
-    return { heard: heard, total: total };
+    return { heard: heard, total: total, perAyah: perAyah };
   }
 
   /* ---------- Rendering (v4c sections) ---------- */
