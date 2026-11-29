@@ -3373,7 +3373,7 @@
 
   function startLiveGroq() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showLiveError("Live feedback needs Chrome or Edge — open this in one of those.");
+      showLiveError("Live feedback needs a browser that can use your microphone — try Chrome, Edge or a modern Safari.");
       return;
     }
     el("liveSummary").hidden = true;
@@ -3429,7 +3429,7 @@
     try {
       liveSR = new SR();
     } catch (e) {
-      showLiveError("Live feedback could not start — try opening this in Chrome or Edge.");
+      showLiveError("Live feedback could not start in this browser — try Chrome, Edge or a modern Safari.");
       return;
     }
     liveSR.lang = "ar-SA";
@@ -3497,7 +3497,7 @@
     } else if (SR) {
       startLiveBrowser();
     } else {
-      showLiveError("Live feedback needs Chrome or Edge — open this in one of those.");
+      showLiveError("Live feedback needs a browser that can use your microphone — try Chrome, Edge or a modern Safari.");
     }
   }
 
