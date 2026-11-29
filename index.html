@@ -51,6 +51,9 @@
 
   <!-- ============ SCREEN 0 — INTRO (v6 front door: Brilliant-led) ============ -->
   <section class="screen" id="screen-intro" data-screen="intro" aria-label="Welcome">
+    <!-- v8 (Brilliant template): the oat hero zone — Brilliant's homepage
+         opens on oat #F5F3F1 and drops to white below the fold. -->
+    <div class="intro-hero">
     <div class="intro-toprow">
       <span class="intro-toprow-spacer" aria-hidden="true"></span>
       <button class="signin-btn" type="button" id="introSignInBtn">Sign in</button>
@@ -79,12 +82,9 @@
          open call), and no illustration ever touches real Quran text —
          the page lines are plain marks, not script. -->
     <svg class="hero-art" viewBox="0 0 340 214" role="img" aria-label="An open Quran on a wooden stand, with sound rising from its pages">
-      <rect x="10" y="8" width="320" height="198" rx="36" fill="#E9F5EE"/>
-      <circle cx="288" cy="40" r="26" fill="#F7E7BC"/>
-      <circle cx="50" cy="170" r="18" fill="#F7E7BC" opacity="0.7"/>
-      <path d="M58 40l3.4 9.4L71 52.8l-9.6 3.4L58 65.6l-3.4-9.4L45 52.8l9.6-3.4z" fill="#D9A441"/>
-      <path d="M294 104l2.5 6.9 6.9 2.5-6.9 2.5-2.5 6.9-2.5-6.9-6.9-2.5 6.9-2.5z" fill="#D9A441" opacity="0.85"/>
-      <path d="M248 26l2.1 5.7 5.7 2.1-5.7 2.1-2.1 5.7-2.1-5.7-5.7-2.1 5.7-2.1z" fill="#0B7A55" opacity="0.5"/>
+      <rect x="2" y="2" width="336" height="210" rx="24" fill="#FFFFFF" stroke="rgba(0,0,0,0.10)"/>
+      <circle cx="284" cy="44" r="17" fill="#F9D25C"/>
+      <circle cx="54" cy="172" r="15" fill="#E7F4ED"/>
       <g fill="#0B7A55">
         <rect x="126" y="60" width="9" height="22" rx="4.5"/>
         <rect x="143" y="50" width="9" height="40" rx="4.5" fill="#D9A441"/>
@@ -92,12 +92,12 @@
         <rect x="177" y="50" width="9" height="40" rx="4.5" fill="#D9A441"/>
         <rect x="194" y="60" width="9" height="22" rx="4.5"/>
       </g>
-      <g stroke="#B08134" stroke-width="10" stroke-linecap="round">
+      <g stroke="#C5A059" stroke-width="9" stroke-linecap="round">
         <path d="M116 198 L208 126"/>
         <path d="M224 198 L132 126"/>
       </g>
-      <path d="M170 96 C150 82 118 78 92 84 L92 142 C118 136 150 140 170 154 C190 140 222 136 248 142 L248 84 C222 78 190 82 170 96 Z" fill="#FFFBEE" stroke="#D9A441" stroke-width="3"/>
-      <path d="M170 96 L170 154" stroke="#D9A441" stroke-width="3"/>
+      <path d="M170 96 C150 82 118 78 92 84 L92 142 C118 136 150 140 170 154 C190 140 222 136 248 142 L248 84 C222 78 190 82 170 96 Z" fill="#FFFBEE" stroke="#0B7A55" stroke-width="3"/>
+      <path d="M170 96 L170 154" stroke="#0B7A55" stroke-width="3"/>
       <g stroke="#DCC488" stroke-width="5" stroke-linecap="round">
         <path d="M106 102 h44"/><path d="M106 116 h44"/><path d="M106 130 h30"/>
         <path d="M190 102 h44"/><path d="M190 116 h44"/><path d="M190 130 h30"/>
@@ -107,6 +107,7 @@
     <button class="primary-btn intro-guest" type="button" id="introGuestBtn">Get started — find your level</button>
     <p class="hint" id="signinNote" hidden>Accounts are on the way — for now, tap Get started and your progress stays on this device.</p>
     <p class="hint">Free to start &middot; free for anyone who can&rsquo;t pay</p>
+    </div><!-- /intro-hero -->
 
     <!-- v7: a taste of the path — the journey is the product -->
     <div class="path-preview" aria-hidden="true">
@@ -128,32 +129,29 @@
     <div class="how-steps">
       <p class="how-title">How it works</p>
       <div class="how-step">
-        <span class="how-num" aria-hidden="true">1</span>
         <span class="intro-card-icon intro-card-icon-emerald" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg>
         </span>
         <div class="how-step-text">
-          <p class="intro-card-title">Find your level</p>
+          <p class="intro-card-title"><span class="how-num" aria-hidden="true">1</span>Find your level</p>
           <p class="intro-card-text">Recite four short verses — we start you exactly where you belong.</p>
         </div>
       </div>
       <div class="how-step">
-        <span class="how-num" aria-hidden="true">2</span>
         <span class="intro-card-icon intro-card-icon-gold" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>
         </span>
         <div class="how-step-text">
-          <p class="intro-card-title">Recite, and it lights up</p>
+          <p class="intro-card-title"><span class="how-num" aria-hidden="true">2</span>Recite, and it lights up</p>
           <p class="intro-card-text">Every word glows as you recite it, so you always know where you are.</p>
         </div>
       </div>
       <div class="how-step">
-        <span class="how-num" aria-hidden="true">3</span>
         <span class="intro-card-icon intro-card-icon-emerald" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
         </span>
         <div class="how-step-text">
-          <p class="intro-card-title">Your teacher tells you what to fix</p>
+          <p class="intro-card-title"><span class="how-num" aria-hidden="true">3</span>Your teacher tells you what to fix</p>
           <p class="intro-card-text">When you finish a verse, your teacher speaks — calm, specific, one fix at a time.</p>
         </div>
       </div>
@@ -169,7 +167,7 @@
     <p class="placement-passage-ref" id="placementPassageRef">Al-Fatiha 1:1&ndash;1:4</p>
     <p class="placement-listening" id="placementListeningLine" hidden>Listening&hellip; recite when you are ready.</p>
     <button class="mic-btn" type="button" id="placementMicBtn" aria-label="Tap and recite">
-      <span class="mic-icon" aria-hidden="true">&#127908;</span>
+      <span class="mic-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg></span>
       <span class="mic-text" id="placementMicText">Tap and recite</span>
     </button>
     <p class="ear-line" id="placementEarLine" hidden></p>
@@ -194,7 +192,7 @@
     <p class="today-hello">Assalamu alaikum — ready for today&rsquo;s verses?</p>
     <div class="today-header player-bar">
       <div class="today-header-block">
-        <span class="today-header-big"><span aria-hidden="true">&#128293;</span> <span id="streakNum">0</span></span>
+        <span class="today-header-big"><span class="ico-flame" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M12 2.6c2.9 3.6 5.6 6.6 5.6 10.2a5.6 5.6 0 1 1-11.2 0c0-2 .95-3.8 2.1-5.4.35 1.05 1.05 1.95 2 2.5C10.2 7.5 10.9 4.9 12 2.6z"/></svg></span> <span id="streakNum">0</span></span>
         <span class="today-header-sub" id="streakLabel">day streak</span>
       </div>
       <div class="today-header-block today-header-right">
@@ -227,7 +225,7 @@
 
     <!-- v5: due strip — only renders when something is due -->
     <div class="due-strip" id="dueSection" hidden>
-      <span class="due-strip-text">&#9200; <span id="dueCount">0</span> due now &mdash; oldest: <span id="dueOldest"></span></span>
+      <span class="due-strip-text"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.6V12l3 2"/></svg> <span id="dueCount">0</span> due now &mdash; oldest: <span id="dueOldest"></span></span>
       <button class="ghost-btn due-strip-btn" type="button" id="dueReviewBtn">Review &rarr;</button>
       <div class="due-list" id="dueList" hidden></div>
     </div>
@@ -357,7 +355,7 @@
       <p class="warsh-note" id="warshNote" hidden>Reading: Warsh — audio and checking follow Warsh.</p>
     </div>
     <button class="primary-btn learn-surah-btn" type="button" id="learnThisSurahBtn">Learn this surah &rarr;</button>
-    <button class="ghost-btn learn-surah-btn" type="button" id="liveFeedbackBtn">&#127908; Practice live &mdash; recite with the ear</button>
+    <button class="ghost-btn learn-surah-btn" type="button" id="liveFeedbackBtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg> Practice live &mdash; recite with the ear</button>
     <p class="bismillah" id="readBismillah" dir="rtl" lang="ar" hidden>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
     <div class="translation-note" id="translationNote" hidden>
       English translation is not in this version yet — the Arabic text and transliteration are shown.
@@ -417,15 +415,14 @@
            has been finished yet (toggled in renderAnalytics). -->
       <div class="progress-empty-art" id="progressEmptyArt" hidden>
         <svg viewBox="0 0 220 96" role="img" aria-label="An open book waiting at the start of a dotted path">
-          <path d="M8 74 C 58 14, 118 96, 168 44 C 186 26, 200 28, 210 32" fill="none" stroke="#BFDECD" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.1 12"/>
+          <path d="M8 74 C 58 14, 118 96, 168 44 C 186 26, 200 28, 210 32" fill="none" stroke="#E5E5E5" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.1 12"/>
           <circle cx="10" cy="72" r="6" fill="#0B7A55"/>
-          <path d="M110 32 C100 24 84 22 72 25 L72 58 C84 55 100 57 110 65 C120 57 136 55 148 58 L148 25 C136 22 120 24 110 32 Z" fill="#FFFBEE" stroke="#D9A441" stroke-width="2.5"/>
-          <path d="M110 32 L110 65" stroke="#D9A441" stroke-width="2.5"/>
+          <path d="M110 32 C100 24 84 22 72 25 L72 58 C84 55 100 57 110 65 C120 57 136 55 148 58 L148 25 C136 22 120 24 110 32 Z" fill="#FFFBEE" stroke="#0B7A55" stroke-width="2.5"/>
+          <path d="M110 32 L110 65" stroke="#0B7A55" stroke-width="2.5"/>
           <g stroke="#DCC488" stroke-width="3.5" stroke-linecap="round">
             <path d="M81 36 h20"/><path d="M81 45 h20"/>
             <path d="M119 36 h20"/><path d="M119 45 h20"/>
           </g>
-          <path d="M196 12l2.6 7.1 7.1 2.6-7.1 2.6-2.6 7.1-2.6-7.1-7.1-2.6 7.1-2.6z" fill="#D9A441"/>
         </svg>
         <p class="progress-empty-text">Your book is open and your path is waiting. Finish one lesson and your week appears here.</p>
       </div>
@@ -502,12 +499,12 @@
       <p class="live-score" id="liveScoreLine">Heard 0 of 7 words</p>
     </div>
 
-    <button class="ghost-btn cap-teacher" type="button" id="liveTeacherBtn">&#9654; Listen to your teacher</button>
+    <button class="ghost-btn cap-teacher" type="button" id="liveTeacherBtn"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M8 5v14l11-7z"/></svg> Listen to your teacher</button>
     <p class="cap-teacher-note" id="liveTeacherNote">Hear line 1 first, up to 3 times — then you recite.</p>
 
     <div class="stage-mic-zone">
       <button class="mic-btn" type="button" id="liveMicBtn" aria-label="Tap and recite">
-        <span class="mic-icon" aria-hidden="true">&#127908;</span>
+        <span class="mic-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg></span>
         <span class="mic-text" id="liveMicBtnText">Tap and recite</span>
       </button>
       <!-- Honest line: small, under the mic (spec §5.1) — moved here Nov 8;
@@ -608,15 +605,12 @@
            It sits above the recap words, never over Quran text. -->
       <div class="recap-art" aria-hidden="true">
         <svg viewBox="0 0 220 92">
-          <path d="M110 40 C100 32 84 30 72 33 L72 64 C84 61 100 63 110 70 C120 63 136 61 148 64 L148 33 C136 30 120 32 110 40 Z" fill="#FFFBEE" stroke="#D9A441" stroke-width="2.5"/>
-          <path d="M110 40 L110 70" stroke="#D9A441" stroke-width="2.5"/>
+          <path d="M110 40 C100 32 84 30 72 33 L72 64 C84 61 100 63 110 70 C120 63 136 61 148 64 L148 33 C136 30 120 32 110 40 Z" fill="#FFFBEE" stroke="#0B7A55" stroke-width="2.5"/>
+          <path d="M110 40 L110 70" stroke="#0B7A55" stroke-width="2.5"/>
           <g stroke="#DCC488" stroke-width="3.5" stroke-linecap="round">
             <path d="M81 44 h20"/><path d="M81 53 h20"/>
             <path d="M119 44 h20"/><path d="M119 53 h20"/>
           </g>
-          <path d="M110 2l2.8 7.6 7.6 2.8-7.6 2.8-2.8 7.6-2.8-7.6-7.6-2.8 7.6-2.8z" fill="#D9A441"/>
-          <path d="M52 14l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="#0B7A55" opacity="0.55"/>
-          <path d="M168 16l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="#0B7A55" opacity="0.55"/>
         </svg>
       </div>
       <h2 class="recap-title" id="recapTitle">Lesson done</h2>
@@ -628,7 +622,7 @@
       <p class="recap-fix-title" id="recapFixTitle">Words to fix:</p>
       <div class="recap-fix-list" id="recapFixList"></div>
       <p class="recap-fix-none" id="recapFixNone" hidden>No words to fix.</p>
-      <p class="recap-line" id="recapStreak">&#128293; 1 day</p>
+      <p class="recap-line" id="recapStreak"><span class="ico-flame" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px"><path d="M12 2.6c2.9 3.6 5.6 6.6 5.6 10.2a5.6 5.6 0 1 1-11.2 0c0-2 .95-3.8 2.1-5.4.35 1.05 1.05 1.95 2 2.5C10.2 7.5 10.9 4.9 12 2.6z"/></svg></span> 1 day</p>
       <p class="recap-line" id="recapDue">Next review: tomorrow</p>
       <div class="diag-report" id="recapDiagReport" hidden>
         <p class="diag-report-title" id="recapDiagTitle">Your report</p>
@@ -657,7 +651,7 @@
     <div class="playback-controls">
       <button class="playback-btn" type="button" id="playbackPlayPause">⏸ Pause</button>
       <button class="playback-btn small" type="button" id="playbackSpeed">1x</button>
-      <button class="playback-btn small" type="button" id="playbackRepeat" aria-label="Repeat">↻</button>
+      <button class="playback-btn small" type="button" id="playbackRepeat" aria-label="Repeat"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3.5V8h-4.5"/></svg></button>
       <button class="playback-btn close" type="button" id="playbackClose" aria-label="Stop and close">✕</button>
     </div>
   </div>
@@ -665,15 +659,15 @@
 
 <nav class="bottom-nav" id="bottomNav" aria-label="Main navigation">
   <button class="nav-btn" type="button" data-goto="today">
-    <span class="nav-icon" aria-hidden="true">&#8962;</span>
+    <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.3L12 4.6l7.5 6.7"/><path d="M6.9 9.7V19a1 1 0 0 0 1 1h8.2a1 1 0 0 0 1-1V9.7"/></svg></span>
     <span class="nav-label">Today</span>
   </button>
   <button class="nav-btn" type="button" data-goto="mushaf">
-    <span class="nav-icon" aria-hidden="true">&#128214;</span>
+    <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.4C10.2 4.8 7.9 4.3 5 4.3v13.5c2.9 0 5.2.5 7 2 1.8-1.5 4.1-2 7-2V4.3c-2.9 0-5.2.5-7 2.1z"/><path d="M12 6.4v13.4"/></svg></span>
     <span class="nav-label">Mushaf</span>
   </button>
   <button class="nav-btn" type="button" data-goto="progress">
-    <span class="nav-icon" aria-hidden="true">&#10003;</span>
+    <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M8.3 12.5l2.5 2.5 4.9-5.3"/></svg></span>
     <span class="nav-label">Progress</span>
   </button>
 </nav>
@@ -799,7 +793,7 @@
         <label>Download this surah</label>
         <span>
           <button class="ghost-btn" type="button" id="downloadSurahBtn" style="margin-top:0;min-height:48px;">Download</button>
-          <span class="download-badge" id="downloadBadge" hidden>Downloaded ✓</span>
+          <span class="download-badge" id="downloadBadge" hidden>Downloaded <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
         </span>
       </div>
       <p class="download-status" id="downloadStatus"></p>

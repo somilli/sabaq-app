@@ -4698,3 +4698,764 @@ button.path-node.is-next:active { box-shadow: 0 2px 0 var(--v6-line); }
 /* v7 fix: the v5.1 rail behind the old stage cards retires — the new
    path draws its own connectors. */
 .beginner-levels::before { display: none; }
+
+
+/* ============================================================
+   v8 — THE BRILLIANT TEMPLATE (Nov 29, 2026)
+   Sory judged the template front-door proof against the live app
+   and picked the template. This layer applies Brilliant's actual
+   production system — extracted from brilliant.org's live CSS and
+   markup, recorded in ~/workspace/your_files/sabaq-brilliant-
+   template/tokens.md — to every screen:
+   - hero canvas oat-50 #F5F3F1, sections alternate oat / white
+     (their homepage sections: bg oat pt 56 / pb 64 at phone width)
+   - text tiers: #000 / rgba(0,0,0,.60) / rgba(0,0,0,.40)
+   - display type at weight 500 (36/500/1.1, ls -0.36px) — their
+     headlines are MEDIUM, never black; headings 24/700/1.25,
+     20/700, 16/700; body 16/400/1.5; small 14/400
+   - primary button = their button3d: 56px pill, 16/500 label,
+     hard 4px bottom edge one shade darker, NO soft shadow
+   - cards: white, 1px rgba(0,0,0,.10) border, radius 16-24px,
+     shadows essentially zero
+   - floating white pill header (their nav is a glassPill, 55px)
+   - NO system emoji: drawn SVG icons only (markup swaps in
+     index.html); gold rationed to the logo, the streak flame,
+     milestone stars and the +XP star
+   Same copy, same structure, same order — a design-system
+   application, not a redesign. app.js untouched.
+   ============================================================ */
+:root {
+  --v8-oat: #F5F3F1;
+  --v8-ink: #000000;
+  --v8-ink-60: rgba(0, 0, 0, 0.60);
+  --v8-ink-40: rgba(0, 0, 0, 0.40);
+  --v8-line: rgba(0, 0, 0, 0.10);
+  --v8-emerald: #0B7A55;
+  --v8-emerald-edge: #075E3F;
+  --v8-gold: #C5A059;
+  --v8-gray-200: #E5E5E5;
+  --v8-gray-50: #F8F8F8;
+  --v8-btn-edge: #DCDAD8;
+}
+
+/* ---------- Base: white canvas, Brilliant text tiers ---------- */
+body {
+  background: #FFFFFF;
+  background-image: none;
+  color: var(--v8-ink);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.app { background: transparent; }
+@media (min-width: 760px) {
+  .app {
+    background: #FFFFFF;
+    border: 1px solid var(--v8-line);
+    box-shadow: none;
+  }
+}
+::selection { background: rgba(11, 122, 85, 0.18); }
+
+/* Muted text everywhere resolves to Brilliant's secondary tier. */
+.hint, .screen-sub, .today-hello, .today-header-sub, .quest-sub,
+.pp-caption, .footer-note, .credits-line, .live-honest,
+.cap-teacher-note, .ear-line, .practice-status, .placement-result-text,
+.path-head-sub, .stage-card-sub, .path-row-sub, .recap-line,
+.progress-note, .stat-label, .week-note, .juz-note, .badge-req,
+.surah-row-en, .read-surah-en, .read-surah-meta, .verse-translation,
+.live-score, .cap-detail-gloss, .cap-detail-state, .teacher-note,
+.intro-basmala-en, .due-strip-text, .choose-note, .sheet-sub,
+.reciter-row-sub, .download-note, .setting-note, .cap-mode-note {
+  color: var(--v8-ink-60);
+}
+/* Tertiary tier: the quietest lines (their hero paragraph tier). */
+.screen-sub, .footer-note, .live-honest, .pp-caption, .hint {
+  color: var(--v8-ink-40);
+}
+
+/* ---------- Type scale: medium display, no more 900 ---------- */
+.screen-title {
+  font-weight: 500;
+  font-size: 36px;
+  line-height: 1.1;
+  letter-spacing: -0.36px;
+  color: var(--v8-ink);
+}
+.screen-title::before { display: none; }
+.how-title, .path-head-title, .beginner-level-title, .section-title,
+.progress-section-title, .sheet-title, .recap-title, .stage-title {
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--v8-ink);
+}
+/* Kickers: their ui label style (12/700 uppercase, ls +0.48px). */
+.quest-kicker, .stage-tools-title, .how-num, .kicker, .section-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.48px;
+  text-transform: uppercase;
+  color: var(--v8-ink-60);
+}
+
+/* ---------- Buttons: the real button3d ---------- */
+.primary-btn {
+  background: var(--v8-emerald);
+  color: #FFFFFF;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.25;
+  min-height: 56px;
+  border: none;
+  border-radius: 999px;
+  text-shadow: none;
+  box-shadow: 0 4px 0 var(--v8-emerald-edge);
+}
+.primary-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--v8-emerald-edge);
+}
+.primary-btn:disabled { opacity: 0.45; box-shadow: 0 4px 0 var(--v8-emerald-edge); }
+/* Secondary: white face, hairline border, gray hard edge. */
+.ghost-btn {
+  background: #FFFFFF;
+  color: var(--v8-ink);
+  font-weight: 500;
+  font-size: 16px;
+  border: 1px solid var(--v8-line);
+  border-radius: 999px;
+  box-shadow: 0 4px 0 var(--v8-btn-edge);
+  text-shadow: none;
+}
+.ghost-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--v8-btn-edge);
+}
+/* Sign in: their white outline pill. */
+.signin-btn {
+  background: #FFFFFF;
+  color: var(--v8-ink);
+  border: 1px solid var(--v8-line);
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: none;
+}
+.link-btn {
+  color: var(--v8-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--v8-emerald);
+  outline-offset: 2px;
+}
+
+/* Chips / segmented choices: 14px radius, hairline border, 500. */
+.level-btn, .cap-mode, .cap-font-btn, .cap-font, .time-btn,
+.qiraat-pill, .stepper-btn, .toolbar-btn, .choose-chip {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  border-radius: 14px;
+  color: var(--v8-ink);
+  font-weight: 500;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.level-btn.is-on, .cap-mode.is-on, .cap-font-btn.is-on, .cap-font.is-on,
+.time-btn.is-on, .toolbar-btn.is-on {
+  background: var(--v8-emerald);
+  border-color: var(--v8-emerald);
+  color: #FFFFFF;
+}
+.qiraat-pill { border-radius: 999px; min-height: 44px; }
+.stepper-btn { border-radius: 50%; }
+.playback-btn {
+  background: var(--v8-emerald);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: 0 3px 0 var(--v8-emerald-edge);
+}
+.playback-btn.small, .playback-btn.close {
+  background: #FFFFFF;
+  color: var(--v8-ink);
+  border: 1px solid var(--v8-line);
+  box-shadow: none;
+}
+
+/* ---------- Cards: flat white, hairline border, no shadow ---------- */
+.quest-card, .player-bar, .today-header, .memo-card, .tier-card,
+.beginner-card, .placement-card, .stage-card, .teacher-card,
+.recap-card, .stat-card, .badge-card, .choose-card, .setting-row,
+.live-mistake, .diag-report, .path-row-card, .reciter-row,
+.surah-row, .how-step, .progress-card, .week-card {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  box-shadow: none;
+}
+.quest-card::before, .recap-card::before, .teacher-card::before,
+.memo-card::before, .tier-card::before { display: none; }
+.how-step, .surah-row, .reciter-row, .stage-card, .setting-row,
+.badge-card, .choose-card { border-radius: 20px; }
+.quest-card, .teacher-card, .recap-card, .memo-card, .tier-card,
+.beginner-card, .placement-card, .progress-card, .week-card {
+  border-radius: 24px;
+}
+
+/* ---------- Chrome: floating white pill header ---------- */
+.topbar {
+  top: 10px;
+  margin: 10px 12px 0;
+  padding: 8px 10px 8px 14px;
+  background: #FFFFFF;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid var(--v8-line);
+  border-radius: 999px;
+  box-shadow: none;
+}
+.brand-name { color: var(--v8-ink); font-weight: 700; font-size: 20px; letter-spacing: 0; }
+.brand-tag { color: var(--v8-ink-40); font-weight: 500; letter-spacing: 0.14em; }
+.intro-logo svg, .brand-mark svg, .logo-svg { filter: none; box-shadow: none; }
+
+/* Bottom dock: flat white bar, one drawn icon set, emerald active. */
+.bottom-nav {
+  background: #FFFFFF;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-top: 1px solid var(--v8-line);
+  box-shadow: none;
+}
+.nav-btn { color: var(--v8-ink-40); font-weight: 500; }
+.nav-btn.is-active { color: var(--v8-emerald); }
+.nav-btn.is-active::after { background: var(--v8-emerald); width: 5px; height: 5px; border-radius: 50%; }
+.nav-icon { display: flex; align-items: center; justify-content: center; }
+.ico-flame { color: var(--v8-gold); display: inline-flex; vertical-align: -3px; }
+
+/* Playback bar + read toolbar: flat white surfaces. */
+.playback-bar {
+  background: #FFFFFF;
+  border-top: 1px solid var(--v8-line);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.read-toolbar {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  border-radius: 20px;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Sheets: white, 24px top radius, one modest overlay shadow. */
+.sheet, .sheet-panel {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.10);
+}
+input, select, textarea {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  border-radius: 12px;
+  color: var(--v8-ink);
+  box-shadow: none;
+}
+
+/* ---------- FRONT DOOR: oat hero zone, white below ---------- */
+.intro-hero {
+  background: var(--v8-oat);
+  margin: -22px -20px 0;
+  padding: 22px 20px 30px;
+}
+.intro-basmala .lt.c0, .intro-basmala .lt.c1, .intro-basmala .lt.c2 {
+  color: var(--v8-ink);
+}
+.intro-title {
+  font-weight: 500;
+  font-size: 36px;
+  line-height: 1.1;
+  letter-spacing: -0.36px;
+  color: var(--v8-ink);
+}
+.intro-tag {
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: var(--v8-ink);
+}
+.hero-art { filter: none; box-shadow: none; border-radius: 24px; }
+.intro-card-icon {
+  border-radius: 14px;
+  box-shadow: none;
+}
+.intro-card-icon-emerald { background: #E7F4ED; color: var(--v8-emerald); }
+.intro-card-icon-gold { background: #FBF3DC; color: var(--v8-gold); }
+.how-num {
+  background: var(--v8-ink);
+  color: #FFFFFF;
+  box-shadow: none;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.how-step h3, .how-step-title {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.25;
+  color: var(--v8-ink);
+}
+/* Path preview strip: Brilliant node language (see path home). */
+.pp-node {
+  background: #FFFFFF;
+  border: 2px solid var(--v8-gray-200);
+  box-shadow: none;
+  color: var(--v8-ink-40);
+}
+.pp-node.is-done { background: var(--v8-emerald); border-color: var(--v8-emerald); color: #FFFFFF; }
+.pp-node.is-current {
+  background: #FFFFFF;
+  border: 3px solid var(--v8-emerald);
+  color: var(--v8-emerald);
+  font-weight: 700;
+}
+.pp-node.is-milestone { background: #FFFFFF; border-color: var(--v8-gray-200); color: var(--v8-gold); }
+.pp-link { background: var(--v8-gray-200); border: none; height: 3px; }
+.pp-link.is-lit { background: var(--v8-emerald); }
+.reciters-line strong, .intro-reciters strong { color: var(--v8-ink); font-weight: 700; }
+
+/* ---------- TODAY ---------- */
+.today-header-big { font-weight: 500; font-size: 30px; color: var(--v8-ink); letter-spacing: -0.3px; }
+#streakNum, #todayXpTotal, .xp-total { color: var(--v8-ink); font-weight: 500; }
+.xp-bar { background: var(--v8-gray-200); box-shadow: none; }
+.xp-bar-fill { background: var(--v8-emerald); box-shadow: none; }
+.quest-reward {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  color: var(--v8-ink);
+  font-weight: 700;
+  box-shadow: none;
+}
+.quest-reward::before {
+  content: "";
+  display: inline-block;
+  width: 11px; height: 11px;
+  margin-right: 5px;
+  background: var(--v8-gold);
+  clip-path: polygon(50% 0%, 63% 35%, 98% 35%, 70% 57%, 81% 91%, 50% 70%, 19% 91%, 30% 57%, 2% 35%, 37% 35%);
+  vertical-align: -1px;
+}
+.ring-track { stroke: var(--v8-gray-200); }
+.ring-fill { stroke: var(--v8-emerald); }
+.ring-num { fill: var(--v8-ink); font-weight: 500; }
+.due-strip {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  border-radius: 20px;
+  box-shadow: none;
+}
+.memo-card-title { color: var(--v8-ink); font-weight: 700; }
+
+/* ---------- PATH HOME + BEGINNER PATH ---------- */
+.path-line { stroke: var(--v8-gray-200); stroke-dasharray: none; }
+.path-line.is-lit { stroke: var(--v8-emerald); }
+.path-node {
+  font-weight: 700;
+  box-shadow: none;
+  text-shadow: none;
+}
+.path-node.is-done {
+  background: var(--v8-emerald);
+  color: #FFFFFF;
+  border: none;
+  box-shadow: none;
+}
+.path-node.is-current {
+  background: #FFFFFF;
+  color: var(--v8-emerald);
+  border: 3px solid var(--v8-emerald);
+  box-shadow: none;
+}
+.path-node.is-next {
+  background: #FFFFFF;
+  color: var(--v8-ink);
+  border: 2px solid var(--v8-gray-200);
+  box-shadow: none;
+}
+.path-node.is-locked {
+  background: #FFFFFF;
+  color: var(--v8-ink-40);
+  border: 2px solid var(--v8-gray-200);
+  box-shadow: none;
+}
+.path-node.is-milestone.is-done { background: var(--v8-emerald); color: #FFFFFF; }
+.path-node.is-milestone.is-current { color: var(--v8-gold); border-color: var(--v8-emerald); }
+.path-bubble {
+  background: var(--v8-emerald);
+  color: #FFFFFF;
+  font-weight: 700;
+  box-shadow: none;
+  animation: none;
+}
+.path-bubble::after { border-top-color: var(--v8-emerald); }
+.path-node-pulse { display: none; }
+.path-row-title { color: var(--v8-ink); font-weight: 700; }
+.path-more-btn {
+  background: #FFFFFF;
+  color: var(--v8-ink);
+  border: 1px solid var(--v8-line);
+  border-radius: 999px;
+  font-weight: 500;
+  box-shadow: 0 4px 0 var(--v8-btn-edge);
+}
+/* Beginner level banners: text headers, not color blocks — on
+   Brilliant's course pages units are headed by text, not banners. */
+.path-banner {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--v8-line);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--v8-ink);
+  text-align: left;
+}
+.path-banner-title { color: var(--v8-ink); font-weight: 700; font-size: 20px; }
+.path-banner-sub { color: var(--v8-ink-60); }
+.stage-card.is-passed { border-color: var(--v8-line); }
+.stage-card.is-current { border-color: var(--v8-emerald); }
+
+
+/* ---------- v8 corrections + remaining screens ---------- */
+.settings-row, .streak-card, .graduation-card, .parent-card,
+.live-summary, .xp-banner {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  border-left-width: 1px;
+  border-radius: 24px;
+  box-shadow: none;
+}
+.stat-card { border-radius: 20px; }
+.time-btn, .stage-qiraat-btn {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  border-radius: 14px;
+  color: var(--v8-ink);
+  font-weight: 500;
+  box-shadow: none;
+}
+.time-btn.is-on, .stage-qiraat-btn.is-on {
+  background: var(--v8-emerald);
+  border-color: var(--v8-emerald);
+  color: #FFFFFF;
+}
+.back-btn {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  border-radius: 999px;
+  color: var(--v8-ink);
+  font-weight: 500;
+  box-shadow: none;
+}
+.intro-card-title, .tier-title, .diag-report-title, .live-summary-title,
+.graduation-title, .recap-fix-title {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.25;
+  color: var(--v8-ink);
+}
+.tier-kicker, .teacher-kicker { color: var(--v8-ink-60); }
+.progress-empty-text, .stats-note, .juz-note, .sheet-note,
+.lesson-level-note, .live-history-note, .memo-card-sub {
+  color: var(--v8-ink-60);
+}
+.dot { background: var(--v8-gray-200); box-shadow: none; }
+.dot-good { background: var(--v8-emerald); }
+.dot-progress { background: var(--v8-gold); }
+.dot-todo { background: var(--v8-gray-200); }
+
+/* ---------- PLACEMENT ---------- */
+.placement-result {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  border-radius: 24px;
+  box-shadow: none;
+}
+.placement-passage-ref { color: var(--v8-ink-60); font-weight: 500; }
+.placement-listening { color: var(--v8-emerald); font-weight: 500; }
+
+/* ---------- PRACTICE / LESSON STAGE ---------- */
+/* Progress: gray-200 track, solid emerald fill (their progress bar). */
+.stage-progress { background: var(--v8-gray-200); }
+.stage-progress-fill { background: var(--v8-emerald); }
+.stage-progress-wrap .live-ayah { color: var(--v8-ink-60); font-weight: 500; }
+.stage-close {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  color: var(--v8-ink);
+  box-shadow: none;
+}
+.live-surah {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  color: var(--v8-ink);
+  font-weight: 500;
+  box-shadow: none;
+}
+/* Verse hero: white panel, hairline border, 24px radius, no shadow. */
+.stage-hero {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  border-radius: 24px;
+  box-shadow: none;
+}
+.cap-detail {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  border-radius: 20px;
+  box-shadow: none;
+}
+/* Word-state colors are the locked invisible-ink model — only the
+   decoration comes off (no shadows/glows), hues stay functional. */
+.cap-word, .flow-word { text-shadow: none; box-shadow: none; }
+.cap-detail-pills .pill, .word-sheet-pills .pill,
+.cap-detail-pills span, .word-sheet-pills span {
+  background: var(--v8-gray-50);
+  border: 1px solid var(--v8-line);
+  color: var(--v8-ink);
+  font-weight: 500;
+  box-shadow: none;
+}
+.live-score { color: var(--v8-ink); font-weight: 500; }
+/* Mic disc: flat emerald, hard 4px edge — the button3d construction
+   at disc scale. Listening rings stay (functional state signal). */
+.mic-btn {
+  background: var(--v8-emerald);
+  border: none;
+  box-shadow: 0 4px 0 var(--v8-emerald-edge);
+}
+#screen-live .mic-btn, #screen-placement .mic-btn {
+  background: var(--v8-emerald);
+  border: none;
+  box-shadow: 0 4px 0 var(--v8-emerald-edge);
+}
+#screen-live .mic-btn:active:not(:disabled),
+#screen-placement .mic-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--v8-emerald-edge);
+}
+#screen-live .mic-btn.is-listening, #screen-placement .mic-btn.is-listening {
+  background: var(--v8-emerald);
+  box-shadow: 0 4px 0 var(--v8-emerald-edge);
+}
+.mic-text { font-weight: 500; }
+/* Teacher panel: white bubble, flat gold presence disc. */
+.teacher-bubble {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  border-radius: 24px;
+  box-shadow: none;
+}
+.teacher-presence {
+  background: var(--v8-gold);
+  box-shadow: none;
+}
+.teacher-quote {
+  background: var(--v8-gray-50);
+  border-radius: 16px;
+  color: var(--v8-ink);
+  font-weight: 500;
+  box-shadow: none;
+}
+.teacher-line { color: var(--v8-ink); }
+/* Lesson tools: hairline divider, not a dashed one. */
+.stage-tools { border-top: 1px solid var(--v8-line); }
+.live-toggle { background: var(--v8-gray-200); border: 1px solid var(--v8-line); box-shadow: none; }
+.live-toggle.is-on { background: var(--v8-emerald); border-color: var(--v8-emerald); }
+.live-mistake { border-radius: 20px; }
+.live-mistake.is-fixed { border-color: var(--v8-emerald); }
+.live-mistake-x { color: var(--v8-ink-60); }
+
+/* ---------- RECAP ---------- */
+.recap-xp { color: var(--v8-ink); font-weight: 500; font-size: 30px; letter-spacing: -0.3px; }
+.recap-xp-extra { color: var(--v8-emerald); font-weight: 500; }
+
+/* ---------- PROGRESS ---------- */
+.stat-num { color: var(--v8-ink); font-weight: 500; font-size: 30px; letter-spacing: -0.3px; }
+.week-bar { background: var(--v8-emerald); box-shadow: none; }
+.week-bar.is-empty { background: var(--v8-gray-200); }
+.week-bar-label { color: var(--v8-ink-60); }
+.juz-tile {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  border-radius: 12px;
+  color: var(--v8-ink);
+  font-weight: 500;
+  box-shadow: none;
+}
+.juz-tile.in-progress {
+  background: #E7F4ED;
+  border-color: var(--v8-emerald);
+  color: var(--v8-emerald);
+}
+.juz-tile.is-done { background: var(--v8-emerald); border-color: var(--v8-emerald); color: #FFFFFF; }
+.juz-tile.is-selected { border-color: var(--v8-emerald); }
+.badge-name { color: var(--v8-ink); font-weight: 700; }
+.badge-card { border-radius: 20px; }
+
+/* ---------- MUSHAF + READ ---------- */
+.surah-num { background: var(--v8-ink); color: #FFFFFF; border: none; box-shadow: none; }
+.surah-name-en { color: var(--v8-ink); font-weight: 700; }
+.surah-name-sub { color: var(--v8-ink-60); }
+.surah-progress { background: var(--v8-gray-200); box-shadow: none; }
+.surah-progress-fill { background: var(--v8-emerald); box-shadow: none; }
+.mushaf-flow {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  border-radius: 24px;
+  box-shadow: none;
+}
+.download-badge {
+  background: #FFFFFF;
+  border: 1px solid var(--v8-line);
+  color: var(--v8-emerald);
+  font-weight: 500;
+  box-shadow: none;
+}
+.stepper-val { font-weight: 500; color: var(--v8-ink); }
+
+
+/* ---------- v8.1 — cascade fixes from the screenshot pass ----------
+   Each rule below answers a specific older rule that out-specified
+   the v8 layer (found by computed-style inspection, Nov 29). */
+/* #screen-today .quest-card carried a 3px gold top border (1,1,0). */
+#screen-today .quest-card { border-top: 1px solid var(--v8-line); }
+/* Gradient-clip display text (v5 gold-text group) — flat ink now. */
+.brand-name, .intro-title, #streakNum, #todayXpTotal, .xp-total,
+.recap-xp {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  -webkit-text-fill-color: currentColor;
+}
+/* The XP level line was a mint pill inside the player bar. */
+.player-bar .today-header-sub { font-weight: 500; }
+.player-bar .today-header-right .today-header-sub {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  color: var(--v8-ink-60);
+  font-weight: 500;
+  -webkit-text-fill-color: currentColor;
+}
+.xp-level { color: var(--v8-ink-60); font-weight: 500; -webkit-text-fill-color: currentColor; }
+/* Path connectors: solid hairlines, lit = emerald (was dotted mint,
+   lit was gold). */
+.path-link path { stroke: var(--v8-gray-200); stroke-dasharray: none; }
+.path-link.is-lit path { stroke: var(--v8-emerald); }
+/* The current node's animated halo ring comes off; the START bubble
+   already carries the "you are here" signal. */
+.path-node.is-current::after { display: none; }
+.path-node.is-milestone { box-shadow: none; }
+/* Bottom dock: flat full-width bar (was a floating rounded pill). */
+.bottom-nav {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+}
+/* Greeting line: a heading, not a muted afterthought. */
+.today-hello { color: var(--v8-ink); font-weight: 700; }
+#screen-today .today-hello { font-size: 20px; }
+/* Lesson title inside the verse hero: plain heading text (the pill
+   treatment read as an empty box on the white panel). */
+.live-surah {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--v8-ink);
+  font-weight: 700;
+  font-size: 20px;
+}
+/* Grammar pills: one neutral chip for pos + sub alike. */
+.cap-pill {
+  background: var(--v8-gray-50);
+  border: 1px solid var(--v8-line);
+  color: var(--v8-ink);
+  font-weight: 500;
+  box-shadow: none;
+}
+.cap-pill.pos, .cap-pill.sub {
+  background: var(--v8-gray-50);
+  border-color: var(--v8-line);
+  color: var(--v8-ink);
+}
+.stage-hero .live-score { color: var(--v8-ink); font-weight: 500; }
+.stage-hero .live-surah { color: var(--v8-ink); }
+.teacher-kicker { color: var(--v8-ink); }
+/* Ayah range inputs: white (was a mint tint). */
+.live-range input[type="number"], .lesson-range input[type="number"] {
+  background: #FFFFFF;
+}
+/* Qiraat segmented control: hairline wrapper. */
+.stage-qiraat { border: 1px solid var(--v8-line); background: #FFFFFF; box-shadow: none; }
+/* Placement links: ink like every other text link in the template. */
+#screen-placement .link-btn { color: var(--v8-ink); }
+/* Read screen surah title: a heading, not muted body text. */
+.read-surah-en { color: var(--v8-ink); font-weight: 700; font-size: 24px; line-height: 1.25; }
+/* Selected juz tile: emerald ring on white (was black fill + gold
+   ring shadow). */
+.juz-tile.is-selected {
+  background: #FFFFFF;
+  color: var(--v8-ink);
+  border: 2px solid var(--v8-emerald);
+  box-shadow: none;
+}
+.juz-tile.is-selected::after { display: none; }
+/* Current juz: emerald ring on white (was a black tile pulsing a
+   gold shadow). The next-juz dot turns emerald to match. */
+.juz-tile.is-current {
+  background: #FFFFFF;
+  color: var(--v8-ink);
+  border: 2px solid var(--v8-emerald);
+  animation: none;
+  box-shadow: none;
+}
+.juz-tile.has-next-dot::after { background: var(--v8-emerald); }
+/* Search input follows the input radius token (12px, not a pill). */
+.search-input { border-radius: 12px; }
+/* Drawn flame scales with its line (streak header / recap). */
+.ico-flame svg { width: 0.82em; height: 0.82em; display: block; }
+/* Step numbers sit inline before the step title, as in the approved
+   proof (the spans moved inside .intro-card-title in the markup). */
+.how-num {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--v8-ink);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  margin-right: 8px;
+  vertical-align: 3px;
+  box-shadow: none;
+}
+.how-step .intro-card-title { display: inline; }
