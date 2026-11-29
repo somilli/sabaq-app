@@ -538,17 +538,20 @@
 
     <!-- v7: the teacher panel — a speech bubble beside the abstract gold
          soundwave presence (NOT a character face; the avatar's form is a
-         later call). The locked model, shown: feedback arrives AFTER the
-         recitation, spoken like a teacher on a call. Static example card;
-         the live checker wiring is unchanged. -->
+         later call). The locked model: feedback arrives AFTER the
+         recitation, spoken like a teacher on a call. Revamp M5 (Nov 29):
+         the panel is live — after a finished recitation it carries the
+         real feedback and speaks it (Web Speech API); until the first
+         feedback lands it shows the example exchange. -->
     <div class="teacher-panel" id="teacherCard">
       <span class="teacher-presence" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 7v10"/><path d="M20 10v4"/></svg>
       </span>
       <div class="teacher-bubble">
         <p class="teacher-kicker">Your teacher listened</p>
-        <p class="teacher-line">When you finish a verse, your teacher tells you exactly what to fix — like this:</p>
-        <p class="teacher-quote">&ldquo;You held this madd a little long — try it shorter. Your <span lang="ar">م</span> was clear. Once more, from the top.&rdquo;</p>
+        <p class="teacher-line" id="teacherLine">When you finish a verse, your teacher tells you exactly what to fix — like this:</p>
+        <p class="teacher-quote" id="teacherQuote">&ldquo;You held this madd a little long — try it shorter. Your <span lang="ar">م</span> was clear. Once more, from the top.&rdquo;</p>
+        <button class="ghost-btn teacher-hear" type="button" id="teacherHearBtn" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M11 5L6.5 9H3v6h3.5L11 19V5z" fill="currentColor" stroke="none"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M17.5 7a7.5 7.5 0 0 1 0 10"/></svg> Hear it again</button>
         <p class="teacher-note">Corrections always come after you finish — never in the middle of a verse.</p>
       </div>
     </div>

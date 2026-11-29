@@ -3211,6 +3211,7 @@
 
   function liveGoTo(idx) {
     if (!live) { return; }
+    stopTeacherVoice();
     stopLiveListening();
     liveDonePending = false;
     live.idx = idx;
@@ -3231,6 +3232,7 @@
     var n = surah.ayahs.length;
     from = Math.max(1, parseInt(from, 10) || 1);
     to = Math.max(from, Math.min(n, parseInt(to, 10) || Math.min(5, n)));
+    stopTeacherVoice();
     stopLiveListening();
     liveDonePending = false;
     liveDiag = !!(opts && opts.diagnostic);
@@ -3490,6 +3492,7 @@
     if (!live) { return; }
     if (liveListening) { liveWantFinal = true; stopLiveListening(); return; }
     if (liveSending) { return; } // let the last check finish
+    stopTeacherVoice(); // the teacher never talks over a recitation
     startLiveListening();
   }
 
@@ -3551,6 +3554,67 @@
     var d = parseLocalDate(dateStr);
     return DAYS_SHORT[d.getDay()] + ", " + MONTHS_SHORT[d.getMonth()] + " " + d.getDate();
   }
+  /* ---------- Teacher voice (revamp M5, Nov 29) ----------
+     The front door promises a teacher who SPEAKS after the recitation.
+     This is that voice: the Web Speech API (speechSynthesis) — no key,
+     no cost, on-device. It fires ONLY from the post-recitation teacher
+     moment (a finished ayah's summary, a finished lesson's recap) —
+     never while the student is reciting (the locked rule). The line
+     spoken is the scorer's own feedback: one encouragement + the top
+     correction, short and calm. If speech is unavailable or blocked,
+     the teacher panel's text stands alone and the replay button stays
+     hidden — no error, no dead button. */
+  var lastTeacherUtterance = "";
+  var teacherPrimed = false;
+  function teacherVoiceSupported() {
+    return typeof window !== "undefined" && "speechSynthesis" in window &&
+      typeof SpeechSynthesisUtterance !== "undefined";
+  }
+  /* iOS Safari only allows speech started inside a user-gesture chain.
+     The finish tap (Done / mic stop) primes the engine with a silent
+     utterance, so the real line can fire when the final check lands a
+     moment later. */
+  function primeTeacherVoice() {
+    if (!teacherVoiceSupported() || teacherPrimed) { return; }
+    teacherPrimed = true;
+    try {
+      var u = new SpeechSynthesisUtterance(" ");
+      u.volume = 0;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function speakTeacher(text) {
+    if (!teacherVoiceSupported() || !text) { return; }
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.95;
+      u.pitch = 1;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function stopTeacherVoice() {
+    if (!teacherVoiceSupported()) { return; }
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  /* Put a real feedback line in the teacher panel and speak it. */
+  function teacherSay(text) {
+    if (!text) { return; }
+    var q = el("teacherQuote");
+    if (q) { q.textContent = "\u201C" + text + "\u201D"; }
+    var line = el("teacherLine");
+    if (line) { line.textContent = "When you finish a verse, your teacher tells you exactly what to fix."; }
+    lastTeacherUtterance = text;
+    var btn = el("teacherHearBtn");
+    if (btn) { btn.hidden = !teacherVoiceSupported(); }
+    speakTeacher(text);
+  }
+  function teacherEncouragement(pct) {
+    if (pct >= 80) { return "Good recitation."; }
+    if (pct >= 50) { return "Good effort."; }
+    return "Keep going — this is how it builds.";
+  }
+
   function hideRecap() {
     var c = el("recapCard");
     if (c) { c.hidden = true; }
@@ -3688,6 +3752,7 @@
     return { fixed: fixed, dismissed: dismissed, open: open };
   }
   function closeLive() {
+    stopTeacherVoice();
     stopLiveListening();
     hideRecap();
     var dest = (live && live.returnTo === "read") ? "read" : "today";
@@ -3835,6 +3900,14 @@
       el("liveSummaryNextBtn").hidden = false;
       el("liveSummary").hidden = false;
       el("liveSummary").scrollIntoView({ behavior: "smooth", block: "start" });
+      /* Revamp M5: the teacher speaks this ayah's feedback — now that
+         the recitation is finished, never during it. */
+      var firstBad = -1;
+      live.words.forEach(function (w, i) { if (w.state === "bad" && firstBad < 0) { firstBad = i; } });
+      teacherSay(result.score === 100
+        ? "Beautiful — every word heard."
+        : teacherEncouragement(result.score) +
+          (firstBad >= 0 ? " One fix: word " + (firstBad + 1) + " — it is highlighted on your screen. Look at it, then try once more." : ""));
       return;
     }
     // Last ayah: the session ends — the recap replaces the stage (v5).
@@ -3927,6 +4000,12 @@
       fixed: counts.fixed, dismissed: counts.dismissed, openMistakes: counts.open,
       streak: streakStats(today).current, dueStr: dueStr, diag: null, note: stageNote
     });
+    /* Revamp M5: the teacher speaks the lesson's feedback — the top
+       still-open correction, or the all-heard line when there is none. */
+    var firstOpen = counts.open && counts.open.length ? counts.open[0] : null;
+    teacherSay(pct === 100 || !firstOpen
+      ? "Beautiful — every word heard. Nothing to fix."
+      : teacherEncouragement(pct) + " One fix: " + firstOpen.ref + ", word " + (firstOpen.wordIndex + 1) + ". It is in your words-to-fix list.");
   }
 
   function liveTryAgain() {
@@ -4818,10 +4897,10 @@
       var surah = getSurah(state.currentSurah);
       openLive(state.currentSurah, 1, Math.min(5, surah ? surah.ayahs.length : 5), { returnTo: "read" });
     });
-    el("liveMicBtn").addEventListener("click", toggleLiveMic);
+    el("liveMicBtn").addEventListener("click", function () { primeTeacherVoice(); toggleLiveMic(); });
     el("livePrevBtn").addEventListener("click", livePrev);
     el("liveNextBtn").addEventListener("click", liveNext);
-    el("liveDoneBtn").addEventListener("click", liveDone);
+    el("liveDoneBtn").addEventListener("click", function () { primeTeacherVoice(); liveDone(); });
     el("liveTryAgainBtn").addEventListener("click", liveTryAgain);
     el("liveSummaryNextBtn").addEventListener("click", liveNext);
     el("liveApplyRange").addEventListener("click", function () {
@@ -4892,6 +4971,7 @@
       b.addEventListener("click", function () { setCapFont(b.getAttribute("data-capfont")); });
     });
     el("liveTeacherBtn").addEventListener("click", playTeacher);
+    el("teacherHearBtn").addEventListener("click", function () { speakTeacher(lastTeacherUtterance); });
 
     // Returning user (placement stored) skips the front door (spec 2).
     if (placement && placement.track) { showScreen("today"); }

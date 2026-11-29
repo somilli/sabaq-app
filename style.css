@@ -5506,3 +5506,9 @@ input, select, textarea {
   align-items: center;
   min-height: 44px;
 }
+
+/* =====================================================================
+   REVAMP (Nov 29, 2026) — the audit's seven flagged items, resolved.
+   ===================================================================== */
+/* M5: the teacher panel's "Hear it again" replay button. */
+.teacher-hear { margin: 2px 0 10px; min-height: 44px; padding: 0 16px; }
