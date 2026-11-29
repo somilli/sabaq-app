@@ -5478,3 +5478,31 @@ input, select, textarea {
   box-shadow: none;
 }
 .how-step .intro-card-title { display: inline; }
+
+/* =====================================================================
+   v8.2 — AUDIT FIXES (Nov 29, 2026): phone-width layout defects found
+   by measuring the live screens at 360–390px (earlier passes were
+   shot at ~924px-wide full-page captures, which hid all three).
+   ===================================================================== */
+/* 1. The path rows' full-width node wraps are translated ±76px to
+   wind the path; the shifted (invisible) box edges pushed the whole
+   document to 432px wide on a 390px phone — a horizontal scroll on
+   every path screen. Clip the rows horizontally; the nodes and
+   labels sit well inside the row and are untouched. */
+.path-row { overflow-x: clip; }
+/* 2. The memorization card squeezed its text column to ~76px at
+   phone width — the sub-text wrapped one word per line. On narrow
+   screens the button takes its own full row under the text. */
+@media (max-width: 560px) {
+  .memo-card { flex-wrap: wrap; }
+  .memo-card-text { flex: 1 1 170px; }
+  .memo-card-btn { flex: 1 1 100%; margin-top: 12px; min-height: 48px; }
+}
+/* 3. Text-link buttons were 19px tall — under the 44px touch floor,
+   including the placement screen's only escape routes for a stuck
+   beginner ("Too hard", "I can't read Arabic yet"). */
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
