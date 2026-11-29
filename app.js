@@ -1159,7 +1159,11 @@
     diagnostic: "Recite the whole surah from start to finish — words appear as you say them, wrong words flag red, and you get a report at the end."
   };
   var CAP_FONTS = { uthmani: "Uthmani", alkalami: "West African", kufi: "Kufic" };
-  var capMode = "beginner";
+  /* Revamp fix (Nov 29, audit M9): the default practice mode is the
+     reveal (medium) — Sory's locked invisible-ink spec: words start
+     hidden and come to light as they are recited. Beginner (full
+     caption) and the other modes stay one tap away in Lesson tools. */
+  var capMode = "medium";
   var capFont = "uthmani";
   var teacherListens = 0;
   var liveStoppedAt = -1; // word index the recitation stopped at (medium/harder), -1 = not stopped
@@ -1169,7 +1173,14 @@
 
   function loadCapPrefs() {
     try {
-      var m = localStorage.getItem("sabaq-v4-capmode");
+      /* Revamp fix (Nov 29, audit M9): the cap-mode key moved from
+         sabaq-v4-capmode to sabaq-v5-capmode. The old key was
+         force-written "beginner" by every beginner-stage start, so it
+         almost never held a real user choice — keeping it would have
+         kept the full-caption mode as the de-facto default forever.
+         The new key starts everyone on the reveal default; explicit
+         choices persist from here. */
+      var m = localStorage.getItem("sabaq-v5-capmode");
       if (CAP_MODES[m]) { capMode = m; }
       var f = localStorage.getItem("sabaq-v4-capfont");
       if (CAP_FONTS[f]) { capFont = f; }
@@ -1185,7 +1196,7 @@
 
   function saveCapPrefs() {
     try {
-      localStorage.setItem("sabaq-v4-capmode", capMode);
+      localStorage.setItem("sabaq-v5-capmode", capMode);
       localStorage.setItem("sabaq-v4-capfont", capFont);
       if (planKind) { localStorage.setItem("sabaq-v4-plan", planKind); }
     } catch (e) {}
@@ -4454,7 +4465,9 @@
     beginnerState.attempts[n] = (beginnerState.attempts[n] || 0) + 1;
     beginnerState.currentStage = n;
     saveBeginner();
-    setCapMode("beginner");
+    /* Revamp fix (Nov 29, audit M9): beginner stages no longer force
+       the full-caption mode — the reveal default (or the user's own
+       chosen mode) applies at every level, beginners included. */
     if (n === 28) {
       var ok = openLive(st.surah, st.from, st.to, { tier: "beginner", beginnerStage: 28, diagnostic: true });
       if (ok) { setCapMode("diagnostic"); }
@@ -4760,7 +4773,6 @@
       if (!wordSheetAyah) { return; }
       closeSheet("wordSheet");
       openLive(wordSheetAyah.surah, wordSheetAyah.ayah, wordSheetAyah.ayah, { returnTo: "read" });
-      setCapMode("beginner");
     });
 
     /* --- Progress --- */
@@ -4775,7 +4787,6 @@
     /* --- live feedback mode --- */
     el("liveFeedbackBtn").addEventListener("click", function () {
       var surah = getSurah(state.currentSurah);
-      setCapMode("beginner");
       openLive(state.currentSurah, 1, Math.min(5, surah ? surah.ayahs.length : 5), { returnTo: "read" });
     });
     el("liveMicBtn").addEventListener("click", toggleLiveMic);
