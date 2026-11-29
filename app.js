@@ -1830,7 +1830,12 @@
     if (!live.lessonStats) { live.lessonStats = { perAyah: {} }; }
     var heard = 0;
     live.words.forEach(function (w) {
-      if (w.state === "good" || w.state === "fixed" || w.state === "dismissed") { heard++; }
+      /* Audit fix (Nov 29): a dismissed word no longer counts as heard.
+         Dismissal still clears the flag and the mistake — it answers
+         "the ear misheard me" — but it cannot manufacture credit toward
+         a stage pass, a grade, or a "heard X of Y" line. Only words the
+         ear actually heard (good / fixed after a real retry) count. */
+      if (w.state === "good" || w.state === "fixed") { heard++; }
     });
     live.lessonStats.perAyah[live.idx] = { heard: heard, total: live.words.length };
   }
@@ -3399,9 +3404,13 @@
        substituted — a word was flagged and something else was heard
        skipped     — a word was flagged and nothing was heard in its place
        extra       — a word was heard that is not in the text at all
-     A dismissed word counts as heard: the user answered the ear's
-     question ("no, I said it right") and the override stands — the ear
-     is advisory, and it is known to false-positive (An-Naba 78:1 عم). */
+     A dismissed word counts as neither heard nor a mistake: the user
+     answered the ear's question ("no, I said it right"), the flag and
+     the mistake are cleared — but since the Nov 29 audit the override
+     no longer counts as HEARD toward the pass mark or the report's
+     accuracy. An override that manufactured heard-credit made the
+     70%/80% gates cosmetic (dismiss every red word = 100%). The ear
+     is advisory; the gates are not. */
   function tallyLiveAyah() {
     if (!live || !liveDiag || !liveDiagStats) { return; }
     if (liveDiagStats.tallied[live.idx]) { return; }
@@ -3413,7 +3422,8 @@
     var st = liveDiagStats;
     st.total += live.words.length;
     live.words.forEach(function (w) {
-      if (w.state === "good" || w.state === "fixed" || w.state === "dismissed") { st.heard++; }
+      if (w.state === "good" || w.state === "fixed") { st.heard++; }
+      else if (w.state === "dismissed") { /* override: not heard, not a mistake */ }
       else if (w.state === "bad") {
         if (w.heard && w.heard.trim()) { st.substituted++; }
         else { st.skipped++; }
@@ -3912,7 +3922,10 @@
       var heardWords = placementHeardText.trim() ? placementHeardText.trim().split(/\s+/) : [];
       var r = scoreRecitation(expected, heardWords);
       var heard = 0;
-      placementWords.forEach(function (w) { if (w.state === "good" || w.state === "dismissed") { heard++; } });
+      /* Audit fix (Nov 29): dismissed words clear their flag but do
+         not count as heard — otherwise dismissing every flagged word
+         placed a student at 100% without reading a word correctly. */
+      placementWords.forEach(function (w) { if (w.state === "good") { heard++; } });
       var acc = placementWords.length ? Math.round(heard / placementWords.length * 100) : r.score;
       showPlacementResult(acc);
       return;
@@ -4201,7 +4214,8 @@
     });
   }
   /* Correction sheet, placement context: Retry re-takes the passage,
-     Dismiss marks the word heard and recomputes the result. */
+     Dismiss clears the word's flag and recomputes the result (the word
+     does not count as heard — Nov 29 audit fix). */
   var placementSheetWord = -1;
   function openPlacementSheet(i) {
     var w = placementWords[i];
