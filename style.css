@@ -5364,16 +5364,35 @@ input, select, textarea {
    already carries the "you are here" signal. */
 .path-node.is-current::after { display: none; }
 .path-node.is-milestone { box-shadow: none; }
-/* Bottom dock: flat full-width bar (was a floating rounded pill). */
+/* Bottom dock: floating GLASS pill (Sory's refinement, Nov 29) — the
+   one sanctioned glass surface in the template: like the sheets, the
+   dock is a floating overlay, so it keeps a soft shadow. Translucent
+   white + backdrop blur, 14px side insets, 12px + safe-area above the
+   bottom edge, full pill radius. Internals stay v8 (drawn icons, ink /
+   emerald, active dot). Content clearance needs no change: the app
+   shell still carries the floating-era 140px bottom padding. */
 .bottom-nav {
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 14px;
+  right: 14px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   margin: 0;
-  border-radius: 0;
-  border-left: none;
-  border-right: none;
-  border-bottom: none;
+  padding-bottom: 0;
+  background: rgba(255, 255, 255, 0.75);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 999px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+/* Desktop: the pill centers over the app panel (the pre-v8 floating
+   geometry), instead of stretching between the 14px insets. */
+@media (min-width: 760px) {
+  .bottom-nav {
+    left: 50%;
+    right: auto;
+    width: min(696px, calc(100vw - 28px));
+    transform: translateX(-50%);
+  }
 }
 /* Greeting line: a heading, not a muted afterthought. */
 .today-hello { color: var(--v8-ink); font-weight: 700; }
