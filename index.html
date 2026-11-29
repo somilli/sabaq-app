@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>Sabaq — Quran Memorization Coach</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='10' fill='%231B1B18'/%3E%3Cg fill='%23C5A059'%3E%3Crect x='8' y='18' width='3' height='8' rx='1.5'/%3E%3Crect x='13' y='13' width='3' height='18' rx='1.5'/%3E%3Crect x='18' y='9' width='3' height='26' rx='1.5'/%3E%3Crect x='23' y='14' width='3' height='16' rx='1.5'/%3E%3Crect x='28' y='10' width='3' height='24' rx='1.5'/%3E%3Crect x='33' y='17' width='3' height='10' rx='1.5'/%3E%3C/g%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20480%20480'%3E%3Crect%20x='4'%20y='4'%20width='472'%20height='472'%20rx='106'%20fill='%230D9C6B'/%3E%3Cg%20transform='translate(54,54)%20scale(1.55)'%3E%3Cg%20transform='translate(0,-12)'%3E%3Cpath%20d='M42,82%20C70,65%20100,65%20120,82%20C140,65%20170,65%20198,82%20L198,158%20C170,142%20140,142%20120,158%20C100,142%2070,142%2042,158%20Z'%20fill='%23FDFCF8'/%3E%3Cpath%20d='M120,85%20L120,154'%20stroke='%230D9C6B'%20stroke-width='6'%20stroke-linecap='round'/%3E%3Cpath%20d='M64,166%20L176,218%20M176,166%20L64,218'%20stroke='%23C5A059'%20stroke-width='15'%20stroke-linecap='round'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" />
 <meta name="description" content="Sabaq — memorize the Quran, one verse at a time. Recite out loud, watch each verse light up, and hear exactly what to fix from your teacher." />
 <!-- v6: UI type is Nunito (friendly rounded sans, bundled locally like
      every other face — no Google Fonts request). -->
@@ -17,15 +17,14 @@
 <header class="topbar" id="topbar">
   <div class="brand">
     <span class="brand-mark" aria-hidden="true">
-      <svg class="logo-svg" viewBox="0 0 44 44" role="img" aria-label="Sabaq logo">
-        <rect width="44" height="44" rx="10" fill="#1B1B18" />
-        <g fill="#C5A059">
-          <rect x="8" y="18" width="3" height="8" rx="1.5" />
-          <rect x="13" y="13" width="3" height="18" rx="1.5" />
-          <rect x="18" y="9" width="3" height="26" rx="1.5" />
-          <rect x="23" y="14" width="3" height="16" rx="1.5" />
-          <rect x="28" y="10" width="3" height="24" rx="1.5" />
-          <rect x="33" y="17" width="3" height="10" rx="1.5" />
+      <svg class="logo-svg" viewBox="0 0 480 480" role="img" aria-label="Sabaq logo">
+        <rect x="4" y="4" width="472" height="472" rx="106" fill="#0D9C6B" />
+        <g transform="translate(54,54) scale(1.55)">
+          <g transform="translate(0,-12)">
+            <path d="M42,82 C70,65 100,65 120,82 C140,65 170,65 198,82 L198,158 C170,142 140,142 120,158 C100,142 70,142 42,158 Z" fill="#FDFCF8" />
+            <path d="M120,85 L120,154" stroke="#0D9C6B" stroke-width="6" stroke-linecap="round" />
+            <path d="M64,166 L176,218 M176,166 L64,218" stroke="#C5A059" stroke-width="15" stroke-linecap="round" />
+          </g>
         </g>
       </svg>
     </span>
@@ -57,6 +56,21 @@
     </div>
     <p class="intro-basmala" id="introBasmala" dir="rtl" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
     <p class="intro-basmala-en">In the name of Allah, the All-Merciful, the All-Gracious</p>
+    <!-- Logo: G — The Rehal (picked Nov 29, 2026). The front door's
+         brand tile: cream open Quran on the gold rehal stand, vivid
+         emerald tile — the same mark as the topbar and favicon. -->
+    <div class="intro-logo" aria-hidden="true">
+      <svg viewBox="0 0 480 480">
+        <rect x="4" y="4" width="472" height="472" rx="106" fill="#0D9C6B" />
+        <g transform="translate(54,54) scale(1.55)">
+          <g transform="translate(0,-12)">
+            <path d="M42,82 C70,65 100,65 120,82 C140,65 170,65 198,82 L198,158 C170,142 140,142 120,158 C100,142 70,142 42,158 Z" fill="#FDFCF8" />
+            <path d="M120,85 L120,154" stroke="#0D9C6B" stroke-width="6" stroke-linecap="round" />
+            <path d="M64,166 L176,218 M176,166 L64,218" stroke="#C5A059" stroke-width="15" stroke-linecap="round" />
+          </g>
+        </g>
+      </svg>
+    </div>
     <h1 class="intro-title">Sabaq</h1>
     <p class="intro-tag">Memorize the Quran, one verse at a time.</p>
     <!-- v7: hero illustration — an open Quran on a rehal, sound rising

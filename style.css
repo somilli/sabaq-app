@@ -3783,6 +3783,13 @@ body {
 .intro-basmala .lt.c1 { color: var(--v6-gold-deep); }
 .intro-basmala .lt.c2 { color: var(--v6-emerald); }
 .intro-basmala-en { color: var(--v6-muted); }
+/* Front-door brand tile (G — The Rehal logo, Nov 29, 2026). */
+.intro-logo { display: flex; justify-content: center; margin: 14px 0 4px; }
+.intro-logo svg {
+  width: 92px;
+  height: 92px;
+  filter: drop-shadow(0 12px 24px rgba(6, 60, 42, 0.20));
+}
 .intro-title {
   font-family: var(--font-head);
   font-weight: 1000;
