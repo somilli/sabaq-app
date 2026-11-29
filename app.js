@@ -1004,7 +1004,11 @@
       shown++;
       var selected = r.id === state.reciterId;
       var bitrateNote = r.bitrate;
-      var dlText = "Download Audio (" + (r.fullQuranSize || "full Quran") + ")";
+      /* Audit fix (Nov 29): this line used to read "Download Audio
+         (1.79 GB)" — but tapping the row only selects the reciter;
+         no full-Quran download exists (per-surah download lives in
+         Reading settings). The label now states the fact only. */
+      var dlText = r.fullQuranSize ? "Full Quran · " + r.fullQuranSize : "Partial set";
       if (selected) { dlText = "Selected ✓ — " + dlText; }
       html += '<button class="reciter-row' + (selected ? " is-selected" : "") + '" type="button" data-reciter="' + r.id + '">' +
         '<span class="reciter-avatar" aria-hidden="true">' + initials(r.name) + '</span>' +
