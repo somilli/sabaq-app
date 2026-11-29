@@ -770,6 +770,11 @@
     return m + ":" + (s < 10 ? "0" : "") + s;
   }
 
+  /* Drawn play/pause icons (Nov 29 audit: the ▶/⏸ text glyphs render
+     as system emoji on several platforms — the UI is drawn icons only). */
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M8 5v14l11-7z"/></svg>';
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+
   function updatePlaybackBar() {
     var bar = el("playbackBar");
     if (!player.playing && player.ayahIndex < 0) { bar.hidden = true; return; }
@@ -777,7 +782,7 @@
     var r = currentReciter();
     var name = player.fallbackReciterId ? (getReciter(player.fallbackReciterId) || {}).name : (r && r.name);
     el("playbackReciterName").textContent = name || "—";
-    el("playbackPlayPause").textContent = player.playing ? "⏸ Pause" : "▶ Play";
+    el("playbackPlayPause").innerHTML = player.playing ? ICON_PAUSE + " Pause" : ICON_PLAY + " Play";
     el("playbackSpeed").textContent = (player.speed === 1 ? "1x" : player.speed + "x");
     var rep = el("playbackRepeat");
     rep.classList.toggle("is-on", player.repeatOne || !!player.repeatRange);
@@ -873,7 +878,7 @@
     var bar = el("playbackBar");
     if (bar) { bar.hidden = true; }
     var tp = el("toolbarPlay");
-    if (tp) { tp.textContent = "▶ Play"; }
+    if (tp) { tp.innerHTML = ICON_PLAY + " Play"; }
   }
 
   function onAyahEnded() {
@@ -1009,7 +1014,7 @@
         '<span class="reciter-meta">' + r.style + ' · ' + bitrateNote + (r.knownGaps ? ' · ' + r.knownGaps : "") + '</span>' +
         '<span class="reciter-dl">' + dlText + '</span>' +
         '</span>' +
-        '<span class="reciter-state">' + (selected ? '<span class="check">✓</span>' : '<span class="cloud">☁↓</span>') + '</span>' +
+        '<span class="reciter-state">' + (selected ? '<span class="check">✓</span>' : '<span class="cloud"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M12 4v10"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg></span>') + '</span>' +
         "</button>";
     });
     list.innerHTML = html;
@@ -1740,15 +1745,24 @@
 
   /* ---------- Badges (derived, never stored — an earned badge always
      has the real event behind it in the stores above) ---------- */
+  /* Badge icons are drawn SVGs (Nov 29 audit: the emoji set that
+     used to sit here was the last system emoji in the UI). */
+  var BADGE_ICON_BOOK = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>';
+  var BADGE_ICON_FLAME = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2.6c2.9 3.6 5.6 6.6 5.6 10.2a5.6 5.6 0 1 1-11.2 0c0-2 .95-3.8 2.1-5.4.35 1.05 1.05 1.95 2 2.5C10.2 7.5 10.9 4.9 12 2.6z"/></svg>';
+  var BADGE_ICON_TROPHY = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a3 3 0 0 0 3 3"/><path d="M17 6h3a3 3 0 0 1-3 3"/><path d="M12 14v3"/><path d="M8.5 20.5h7"/><path d="M12 17v3.5"/></svg>';
+  var BADGE_ICON_COMPASS = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M15.5 8.5l-2.1 4.9-4.9 2.1 2.1-4.9z" fill="currentColor" stroke="none"/></svg>';
+  var BADGE_ICON_SPARKLE = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2 7 7 2.5-7 2.5-2 7-2-7-7-2.5 7-2.5z"/></svg>';
+  var BADGE_ICON_100 = '<svg viewBox="0 0 24 24" width="30" height="26" aria-hidden="true"><text x="12" y="17.5" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">100</text></svg>';
+  var BADGE_ICON_MOON = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M20 13.6A8.6 8.6 0 1 1 10.4 4a7 7 0 0 0 9.6 9.6z"/></svg>';
   var BADGE_DEFS = [
-    { id: "first-lesson", icon: "\uD83D\uDCDA", name: "First Lesson", req: "Complete your first lesson" },
-    { id: "streak-3", icon: "\uD83D\uDD25", name: "3-Day Streak", req: "Learn 3 days in a row" },
-    { id: "streak-7", icon: "\uD83D\uDD25", name: "7-Day Streak", req: "Learn 7 days in a row" },
-    { id: "streak-30", icon: "\uD83C\uDFC6", name: "30-Day Streak", req: "Learn 30 days in a row" },
-    { id: "first-diagnostic", icon: "\uD83E\uDDED", name: "First Diagnostic", req: "Finish a diagnostic" },
-    { id: "perfect-lesson", icon: "\u2728", name: "Perfect Lesson", req: "100% of words heard in a lesson" },
-    { id: "words-100", icon: "\uD83D\uDCAF", name: "100 Words Heard", req: "100 words heard in lessons" },
-    { id: "first-juz", icon: "\uD83C\uDF19", name: "First Juz Finished", req: "Cover every ayah of one juz" }
+    { id: "first-lesson", icon: BADGE_ICON_BOOK, name: "First Lesson", req: "Complete your first lesson" },
+    { id: "streak-3", icon: BADGE_ICON_FLAME, name: "3-Day Streak", req: "Learn 3 days in a row" },
+    { id: "streak-7", icon: BADGE_ICON_FLAME, name: "7-Day Streak", req: "Learn 7 days in a row" },
+    { id: "streak-30", icon: BADGE_ICON_TROPHY, name: "30-Day Streak", req: "Learn 30 days in a row" },
+    { id: "first-diagnostic", icon: BADGE_ICON_COMPASS, name: "First Diagnostic", req: "Finish a diagnostic" },
+    { id: "perfect-lesson", icon: BADGE_ICON_SPARKLE, name: "Perfect Lesson", req: "100% of words heard in a lesson" },
+    { id: "words-100", icon: BADGE_ICON_100, name: "100 Words Heard", req: "100 words heard in lessons" },
+    { id: "first-juz", icon: BADGE_ICON_MOON, name: "First Juz Finished", req: "Cover every ayah of one juz" }
   ];
   function computeBadges() {
     var st = streakStats(todayStr());
@@ -2106,7 +2120,7 @@
       card.className = "badge-card" + (b.earned ? " is-earned" : "");
       var icon = document.createElement("div");
       icon.className = "badge-icon";
-      icon.textContent = b.icon;
+      icon.innerHTML = b.icon;
       var name = document.createElement("div");
       name.className = "badge-name";
       name.textContent = b.name;
@@ -3570,7 +3584,9 @@
       list.innerHTML = "";
       if (none) { none.hidden = false; }
     }
-    el("recapStreak").textContent = "\uD83D\uDD25 " + data.streak + " day" + (data.streak === 1 ? "" : "s");
+    /* Drawn flame, matching the static markup (Nov 29 audit: this
+       line used to overwrite the icon with a flame emoji). */
+    el("recapStreak").innerHTML = '<span class="ico-flame" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" style="vertical-align:-2px"><path d="M12 2.6c2.9 3.6 5.6 6.6 5.6 10.2a5.6 5.6 0 1 1-11.2 0c0-2 .95-3.8 2.1-5.4.35 1.05 1.05 1.95 2 2.5C10.2 7.5 10.9 4.9 12 2.6z"/></svg></span> ' + data.streak + " day" + (data.streak === 1 ? "" : "s");
     // A diagnostic banks nothing, so there is no next review to show.
     var dueEl = el("recapDue");
     if (dueEl) {
