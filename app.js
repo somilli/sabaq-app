@@ -198,6 +198,20 @@
     stopAudio();
     state.reciterId = id;
     savePrefs();
+    /* Audit fix (Nov 29): the voice and the reading can never
+       disagree. Picking a Warsh reciter IS picking Warsh (and the
+       reverse) — before, the pill could say "Reading: Warsh" while a
+       Hafs reciter played, under a note claiming the audio followed
+       Warsh. */
+    var r = getReciter(id);
+    if (r && r.qiraat && r.qiraat !== state.qiraat) {
+      state.qiraat = r.qiraat;
+      saveState();
+      updatePill();
+      syncQiraatToggle();
+      var wn = el("warshNote");
+      if (wn) { wn.hidden = state.qiraat !== "warsh"; }
+    }
     renderReciterList();
     updateReciterButton();
     return true;
@@ -505,6 +519,18 @@
       wordsData = results[2] && results[2].words ? results[2] : null;
       dataLoaded = true;
       if (!state.reciterId) { state.reciterId = reciterData.defaultReciter; }
+      /* Audit fix (Nov 29): reconcile a saved pair that disagrees
+         (possible under the old build) — the chosen voice wins and
+         the reading follows it. */
+      var cr = currentReciter();
+      if (cr && cr.qiraat && cr.qiraat !== state.qiraat) {
+        state.qiraat = cr.qiraat;
+        saveState();
+        updatePill();
+        syncQiraatToggle();
+        var wn2 = el("warshNote");
+        if (wn2) { wn2.hidden = state.qiraat !== "warsh"; }
+      }
       renderSurahList("");
       renderReciterList("");
       updateReciterButton();
@@ -4462,6 +4488,23 @@
     syncQiraatToggle();
     var wn = el("warshNote");
     if (wn) { wn.hidden = q !== "warsh"; }
+    /* Audit fix (Nov 29): switching the reading switches the voice to
+       a reciter of that reading — the read screen promises "audio
+       follows Warsh", and with a Hafs reciter still selected it did
+       not. Warsh lands on Ibrahim Al-Dosary (the verified Warsh set);
+       Hafs returns to the default reciter. */
+    var cur = currentReciter();
+    if (cur && cur.qiraat !== q) {
+      var target = q === "warsh" ? getReciter("ibrahim-dosary-warsh")
+        : getReciter(reciterData && reciterData.defaultReciter);
+      if (target && target.id !== cur.id) {
+        stopAudio();
+        state.reciterId = target.id;
+        savePrefs();
+        renderReciterList();
+        updateReciterButton();
+      }
+    }
   }
   function syncQiraatToggle() {
     forEach(document.querySelectorAll("[data-qiraat-mini]"), function (b) {
