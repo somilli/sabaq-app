@@ -1441,7 +1441,14 @@
       }
       recordLessonLog({ date: today, heard: result.heard, total: result.total,
                         surah: surah, from: from, to: to, ayahsHeard: heardAyahs, ts: Date.now() });
-      recordStreakDay(today);
+      /* Revamp fix (Nov 29, audit M2 remainder): real-effort credit.
+         A lesson's XP is proportional to its accuracy (full 50 XP only
+         at a genuine score, scaled below), and the day's streak banks
+         only when a lesson reaches 50% — the effort floor. Practice
+         below the floor still records the attempt, the words heard and
+         the coverage above; it just does not bank streak/XP credit. */
+      progressTotals.lessonXp += Math.round(XP_PER_LESSON * accuracy / 100);
+      if (accuracy >= 50) { recordStreakDay(today); }
       progressTotals.wordsHeard += result.heard;
       progressTotals.lessons += 1;
       saveTotals();
@@ -1640,7 +1647,7 @@
   /* ---------- Lifetime totals ---------- */
   // xpSurahs / xpJuz record finishes whose XP has already been banked
   // (each with its date) — so a surah or juz can only ever pay out once.
-  var progressTotals = { wordsHeard: 0, lessons: 0, diagnostics: [], xpSurahs: [], xpJuz: [] };
+  var progressTotals = { wordsHeard: 0, lessons: 0, lessonXp: 0, diagnostics: [], xpSurahs: [], xpJuz: [] };
   function loadTotals() {
     try {
       var raw = localStorage.getItem("sabaq-v4-totals");
@@ -1649,6 +1656,12 @@
       if (saved && typeof saved === "object") {
         if (typeof saved.wordsHeard === "number") { progressTotals.wordsHeard = saved.wordsHeard; }
         if (typeof saved.lessons === "number") { progressTotals.lessons = saved.lessons; }
+        /* Revamp M2: lesson XP is banked per lesson now (proportional
+           to accuracy). Totals saved before the revamp have no
+           lessonXp — grandfather them at the old full rate so nobody
+           loses XP they already had. */
+        if (typeof saved.lessonXp === "number") { progressTotals.lessonXp = saved.lessonXp; }
+        else { progressTotals.lessonXp = XP_PER_LESSON * progressTotals.lessons; }
         if (Array.isArray(saved.diagnostics)) {
           progressTotals.diagnostics = saved.diagnostics.filter(function (d) {
             return /^\d{4}-\d{2}-\d{2}$/.test(d);
@@ -1863,7 +1876,9 @@
     { name: "Qari", xp: 10000 }
   ];
   function xpTotal() {
-    return XP_PER_LESSON * progressTotals.lessons +
+    /* Revamp M2: lesson XP is the banked per-lesson sum (proportional
+       to accuracy), not a flat rate times the lesson count. */
+    return progressTotals.lessonXp +
       XP_PER_SURAH * progressTotals.xpSurahs.length +
       XP_PER_JUZ * progressTotals.xpJuz.length;
   }
@@ -1889,12 +1904,15 @@
      Today screen. Verses are ayahs covered by lessons completed today
      (a second take of the same ayahs still counts — it is recitation
      volume, and it is labelled as such). A juz finished today also
-     completes the quest. The quest is a stretch goal, NOT a gate on
-     the streak: a completed lesson still banks the streak day (the
-     original rule). Gating the streak behind 30 verses would make the
-     3/7/30-day badges unreachable at Beginner level (5 ayahs a day),
-     so the quest stays aspirational — finishing it always banks the
-     day anyway, because it takes completed lessons to get there. */
+     completes the quest.
+     Revamp rule (Nov 29, audit M2 remainder): completion credit —
+     the quest AND the streak — requires real effort: at least one of
+     today's lessons at 50% accuracy or better. The floor is accuracy,
+     not volume, so a beginner's honest 5-ayah lesson still banks the
+     day; what no longer banks it is tapping through at near zero.
+     Verses keep accumulating from every lesson as visible progress —
+     attempts always count as practice, they just don't bank credit
+     below the floor. */
   var QUEST_VERSES = 30;
   function versesToday(today) {
     var n = 0;
@@ -1905,6 +1923,14 @@
     });
     return n;
   }
+  function hasQualifyingLesson(today) {
+    var found = false;
+    lessonLog.forEach(function (e) {
+      if (e.date === today && typeof e.total === "number" && e.total > 0 &&
+          (e.heard / e.total) >= 0.5) { found = true; }
+    });
+    return found;
+  }
   function questStatus(today) {
     var verses = versesToday(today);
     var juzDone = false;
@@ -1913,7 +1939,7 @@
       verses: verses,
       target: QUEST_VERSES,
       juzDone: juzDone,
-      done: verses >= QUEST_VERSES || juzDone
+      done: (verses >= QUEST_VERSES || juzDone) && hasQualifyingLesson(today)
     };
   }
 
@@ -3987,6 +4013,11 @@
         if (acc >= 70) { passBeginnerStage(live.beginnerStage); }
         else { stageNote = "Not yet — listen again and try."; }
       }
+    }
+    /* Revamp M2: below the effort floor the recap says why, calmly —
+       the practice counted; streak/quest credit needs a 50% lesson. */
+    if (!stageNote && pct < 50) {
+      stageNote = "Good practice — it all counts. A lesson at 50% or more banks your streak and quest for the day.";
     }
     showRecap({
       title: pct === 100 ? "Lesson done" : "Lesson done — keep going",
