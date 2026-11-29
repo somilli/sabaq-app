@@ -5512,3 +5512,21 @@ input, select, textarea {
    ===================================================================== */
 /* M5: the teacher panel's "Hear it again" replay button. */
 .teacher-hear { margin: 2px 0 10px; min-height: 44px; padding: 0 16px; }
+/* m3: the stage top bar wrapped into stacked rows at phone width (an
+   older media query forced flex-wrap for a DOM shape that no longer
+   exists). One clean row: close (44px) + progress + reading toggle
+   (44px-tall buttons); the ayah line truncates with an ellipsis
+   rather than wrapping. No touch target drops below 44px. */
+@media (max-width: 560px) {
+  #screen-live .stage-topbar { flex-wrap: nowrap; align-items: center; gap: 8px; }
+  .stage-progress-wrap { padding-top: 0; }
+  .stage-progress-wrap .live-ayah {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+    font-size: 13.5px;
+    margin-top: 4px;
+  }
+  #screen-live .stage-qiraat-btn { padding: 0 8px; }
+}
