@@ -52,17 +52,6 @@
    "style": "Murattal"
   },
   {
-   "arabicName": "عبد الباسط عبد الصمد",
-   "bitrate": "128kbps",
-   "folder": "warsh/warsh_Abdul_Basit_128kbps",
-   "id": "abdul-basit-warsh",
-   "knownGaps": "47 files missing per everyayah's own list",
-   "name": "Abdul Basit Abdul Samad (Warsh)",
-   "qiraat": "warsh",
-   "status": "partial",
-   "style": "Warsh"
-  },
-  {
    "arabicName": "إبراهيم الدوسري",
    "bitrate": "128kbps",
    "folder": "warsh/warsh_ibrahim_aldosary_128kbps",
