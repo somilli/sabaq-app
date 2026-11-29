@@ -3677,7 +3677,8 @@ body {
    Direction: ~/workspace/your_files/sabaq-design-direction-nov28.md
    (confirmed section). White canvas leads; emerald + gold are accents.
    The v5.3 deep-emerald dark canvas and the Playfair Display headline
-   voice are RETIRED. UI type is now Nunito — a friendly, rounded sans
+   voice are RETIRED. UI type arrived as Nunito in v6 and became
+   Sora in the Nov 29, 2026 font round — a geometric sans
    (SIL OFL, bundled locally like every other face). Arabic faces are
    untouched: Scheherazade New / Alkalami / Noto Kufi render the Quran
    exactly as before, and the Mushaf stays a quiet, unadorned page —
@@ -3686,13 +3687,17 @@ body {
    tion markup only: no app.js logic, data or ear changes.
    ===================================================================== */
 
-/* ---------- New face: Nunito (friendly rounded UI sans) ---------- */
+/* ---------- New face: Sora (geometric UI sans) ----------
+   Font round, Nov 29, 2026: Sory picked Sora over Nunito — Nunito's
+   rounded forms read flat/"2D-ish" to him; Sora's geometric letter-
+   forms carry more structure. Sora variable covers wght 100–800, so
+   the heaviest requests (900/1000) land on ExtraBold 800. */
 @font-face {
-  font-family: "Nunito";
+  font-family: "Sora";
   font-style: normal;
-  font-weight: 400 1000;
+  font-weight: 100 800;
   font-display: swap;
-  src: url("fonts/nunito-latin-var.woff2") format("woff2");
+  src: url("fonts/sora-latin-var.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -3707,10 +3712,11 @@ body {
   --v6-line: #E2EDE6;
   --v6-muted: #5F6F66;
   --v6-shadow: 0 2px 6px rgba(6, 60, 42, 0.05), 0 14px 30px rgba(6, 60, 42, 0.07);
-  /* Display + UI voice changes: Playfair/Fraunces -> Nunito.
-     Arabic faces (--font-arabic etc.) are untouched. */
-  --font-head: "Nunito", "Inter", system-ui, sans-serif;
-  --font-ui: "Nunito", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Display + UI voice: Playfair/Fraunces -> Nunito (v6) -> Sora
+     (Nov 29, 2026 font round). Arabic faces (--font-arabic etc.)
+     are untouched. */
+  --font-head: "Sora", "Inter", system-ui, sans-serif;
+  --font-ui: "Sora", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 /* ---------- The canvas: white leads ---------- */
@@ -3966,7 +3972,13 @@ body {
   margin: 0;
   font-family: var(--font-head);
   font-weight: 900;
-  font-size: 18px;
+  /* Sora width adjustment (Nov 29 font round): Sora runs wider than
+     Nunito, and the one-word line "memorization" protruded ~34px past
+     this narrow flex column (vs ~11px in Nunito). 18px -> 16px plus a
+     whisper of tightening puts it back at the old behavior. This
+     element only — nothing else moves. */
+  font-size: 16px;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 .memo-card-sub { margin: 2px 0 0; color: var(--v6-muted); font-weight: 600; font-size: 15px; }
@@ -4225,7 +4237,8 @@ body {
 /* =====================================================================
    v7 — STRUCTURAL REVAMP (Nov 28, 2026)
    v6 changed the paint; v7 changes the BUILDING. Same white/emerald/
-   gold + Nunito direction (locked), new structure and interaction:
+   gold direction (type: Nunito in v7, Sora since Nov 29, 2026),
+   new structure and interaction:
    · Today is a winding PATH of nodes (Duolingo's signature), driven
      by the beginner stages / today's lessons — the tier cards remain
      in the DOM for renderLesson but are no longer the interface.
