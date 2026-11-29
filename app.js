@@ -67,6 +67,7 @@
   var quranData = null;      // { meta, surahs: [...] }
   var reciterData = null;    // { defaultReciter, meta, reciters: [...] }
   var wordsData = null;      // { _meta, words: { "s:a": [[form, gloss, pos, [subtags]], ...] } }
+  var warshData = null;      // { "s:a": "warsh ayah text" } — revamp M4: the Warsh reference texts
   var dataLoaded = false;
   var dataError = false;
 
@@ -512,11 +513,18 @@
       fetch("data/words.json").then(function (r) {
         if (!r.ok) { return null; }
         return r.json();
+      }).catch(function () { return null; }),
+      // Warsh reference texts (revamp M4): non-fatal — without the file
+      // a Warsh lesson falls back to the Hafs words rather than breaking.
+      fetch("data/quran-warsh.json").then(function (r) {
+        if (!r.ok) { return null; }
+        return r.json();
       }).catch(function () { return null; })
     ]).then(function (results) {
       quranData = results[0];
       reciterData = results[1];
       wordsData = results[2] && results[2].words ? results[2] : null;
+      warshData = results[3] && results[3].texts ? results[3].texts : null;
       dataLoaded = true;
       if (!state.reciterId) { state.reciterId = reciterData.defaultReciter; }
       /* Audit fix (Nov 29): reconcile a saved pair that disagrees
@@ -1237,7 +1245,23 @@
     return null;
   }
 
-  function captionWordsForAyah(surahNum, ayahNum, ayahText) {
+  function captionWordsForAyah(surahNum, ayahNum, ayahText, forLesson) {
+    /* Revamp fix (Nov 29, audit M4): a lesson taken in the Warsh
+       reading is built from the Warsh text — the words on screen and
+       the words the ear checks against are the Warsh wording, so a
+       Warsh recitation is never marked wrong for differing from Hafs.
+       The Warsh text carries no gloss/POS data, so words show Arabic
+       only (the same honest fallback as a missing words.json entry).
+       Only the lesson path passes forLesson: the Mushaf word view and
+       placement keep the Hafs text they have always used. */
+    if (forLesson && state.qiraat === "warsh" && warshData) {
+      var wtext = warshData[surahNum + ":" + ayahNum];
+      if (wtext) {
+        return wtext.split(/\s+/).filter(function (w) { return w; }).map(function (w) {
+          return { text: w, gloss: "", pos: "", subs: [] };
+        });
+      }
+    }
     var entry = getWordData(surahNum, ayahNum);
     if (entry) {
       var list = entry;
@@ -3176,7 +3200,7 @@
     var ayah = live.ayahs[live.idx];
     // Words come from the word-by-word dataset (form + gloss + POS +
     // sub-tags); the fallback is the verse text, Arabic only.
-    live.words = captionWordsForAyah(live.surah, ayah.numberInSurah, ayah.arabic)
+    live.words = captionWordsForAyah(live.surah, ayah.numberInSurah, ayah.arabic, true)
       .map(function (w) {
         return { text: w.text, gloss: w.gloss, pos: w.pos, subs: w.subs,
                  state: "pending", heard: "" };
@@ -4521,6 +4545,11 @@
     syncQiraatToggle();
     var wn = el("warshNote");
     if (wn) { wn.hidden = q !== "warsh"; }
+    /* Revamp M4: if a lesson is open, its reference words follow the
+       reading — rebuild the current take on the new text (the take
+       restarts; a half-checked ayah under the other reading's words
+       would be meaningless). */
+    if (live) { liveResetTake(); }
     /* Audit fix (Nov 29): switching the reading switches the voice to
        a reciter of that reading — the read screen promises "audio
        follows Warsh", and with a Hafs reciter still selected it did
