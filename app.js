@@ -3,9 +3,12 @@
    flowing Mushaf page, Progress (journey map + XP + badges + analytics +
    parent view), 29-stage beginner path. Built on the v4c engine (SM-2,
    streaks, badges, XP, daily quest, Hifz rule) — that engine is untouched.
-   The ear is the same Groq Worker as v3 (SABAQ_EAR_URL); the live engine
-   (2.5 s cumulative slices, LCS scoring, no prompt) is reused unchanged,
-   and placement uses the same ear and scorer. Word data: data/words.json
+   The ear is the same Groq Worker as v3 (SABAQ_EAR_URL); the lesson
+   stage tracks the recitation LIVE (Tarteel-style: words light as they
+   are recited — Groq segment engine everywhere, browser speech where
+   it exists), while the verdict still comes from the whole-take final
+   pass (LCS scoring, no prompt). Placement uses the same ear and
+   scorer, take-based. Word data: data/words.json
    — Quranic Arabic Corpus morphology v0.4 (POS + grammar features) +
    word-by-word English glosses. A word with no data shows Arabic only;
    no gloss or tag is ever invented. Small static site: index.html +
@@ -1955,8 +1958,14 @@
          Dismissal still clears the flag and the mistake — it answers
          "the ear misheard me" — but it cannot manufacture credit toward
          a stage pass, a grade, or a "heard X of Y" line. Only words the
-         ear actually heard (good / fixed after a real retry) count. */
-      if (w.state === "good" || w.state === "fixed") { heard++; }
+         ear actually heard (good / fixed after a real retry) count.
+         Tarteel (Nov 29): liveLit joins that list — it means the ear
+         heard the word live during the take. It matters when a student
+         advances to the next ayah mid-take: the whole-take verdict for
+         this ayah never lands (the take moves on), so the live hearing
+         is the only evidence — the same role the old mid-take slices
+         played when they kept word states current. */
+      if (w.state === "good" || w.state === "fixed" || w.liveLit) { heard++; }
     });
     live.lessonStats.perAyah[live.idx] = { heard: heard, total: live.words.length };
   }
@@ -2815,12 +2824,17 @@
      Honest limits, stated in the UI: word-level check only — it does
      NOT check tajweed, and the ear can mishear (every ear false-positives
      on Sory's An-Naba 78:1, عم → أما — see sabaq-ear-test/RESULTS.md).
-     The ear is the same Groq Worker as the practice check (SABAQ_EAR_URL):
-     MediaRecorder slices of 2–3 s, each slice re-sends the whole take so
-     far (cumulative blob) and the transcript is aligned to the verse.
+     The ear is the same Groq Worker as the practice check (SABAQ_EAR_URL).
      No `prompt` is sent — the Nov 3 prompt-hint test did NOT fix عم.
      Scoring reuses the v2 engine (normalizeArabic / lcsIndices /
-     scoreRecitation) — nothing new is invented here. */
+     scoreRecitation) — nothing new is invented here.
+
+     Nov 29 (Tarteel fix): the DURING-recitation lighting is a separate
+     tracker (see "Tarteel live tracking" below) — short Groq segments
+     or browser-speech interims feeding a monotonic pointer. It never
+     flags, never stops the take. The whole-take cumulative slice now
+     runs ONCE, at the end of the take, and its final alignment is the
+     verdict the lights never were. */
 
   var live = null; // { surah, from, to, ayahs: [{ref, arabic, translit, numberInSurah}], idx, words: [{text, state, heard}] }
   var liveListening = false;
@@ -2838,11 +2852,37 @@
   var diagPrevRange = null; // range to restore when leaving diagnostic (Nov 8 audit fix)
   var liveDiagStats = null; // {total, heard, substituted, skipped, extra, tallied:{}}
   var liveSheetWord = -1; // word index open in the correction sheet
-  var liveSR = null;      // browser fallback recognizer (Web Speech)
   var liveMaxTimer = null;
   var liveWantFinal = false; // only a mic-toggle stop / Done sends a final slice
   var LIVE_SLICE_MS = 2500;   // MediaRecorder timeslice
   var LIVE_MAX_MS = 120000;   // stop a take after 2 minutes
+
+  /* The streaming recognizer constructor, where the browser ships one
+     (Chrome / Edge / Android, desktop Safari). Until Nov 29 the code
+     referenced a bare `SR` that was never defined — the browser path
+     was dead code and every browser silently used the Groq slices.
+     iOS is routed to the Groq segment engine instead: SpeechRecognition
+     there fights getUserMedia for the mic and runs on session limits,
+     while segments work on the same stream as the take recorder. */
+  var SR_CTOR = (typeof window !== "undefined" &&
+    (window.SpeechRecognition || window.webkitSpeechRecognition)) || null;
+  function iosLikeDevice() {
+    var ua = navigator.userAgent || "";
+    return /iP(hone|ad|od)/.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
+  /* Upload filename follows the real mime — the ear keys off the part
+     type, and a truthful name keeps every hop honest (an iPhone take
+     is mp4, not "live.webm"). */
+  function earUploadName(mime, base) {
+    var m = (mime || "").toLowerCase();
+    if (m.indexOf("mp4") >= 0) { return base + ".mp4"; }
+    if (m.indexOf("ogg") >= 0) { return base + ".ogg"; }
+    if (m.indexOf("mpeg") >= 0 || m.indexOf("mp3") >= 0) { return base + ".mp3"; }
+    if (m.indexOf("wav") >= 0) { return base + ".wav"; }
+    return base + ".webm";
+  }
 
   /* Word states: pending (not heard yet) -> good (gold) | bad (red, open
      mistake) -> fixed (gold + red wavy underline) | dismissed (neutral,
@@ -2871,8 +2911,10 @@
   function liveCurrentIndex() {
     if (!live) { return -1; }
     for (var i = 0; i < live.words.length; i++) {
-      if (live.words[i].state === "pending" || live.words[i].state === "dismissed" ||
-          live.words[i].state === "retry") { return i; }
+      var w = live.words[i];
+      if (w.liveLit || w.liveMiss) { continue; } // the frontier has passed it
+      if (w.state === "pending" || w.state === "dismissed" ||
+          w.state === "retry") { return i; }
     }
     return -1;
   }
@@ -2953,22 +2995,26 @@
     return firstNewBad;
   }
 
-  /* The one entry point for transcripts: Groq slices (cumulative text),
-     browser finals (appended text), and the headless test hook. */
+  /* The entry point for WHOLE-TAKE transcripts: the final cumulative
+     slice when a take ends. (During the take, the Tarteel tracker —
+     not this function — drives the lights, and it never flags.)
+     A whole-take transcript supersedes the live lights: the tracker's
+     display flags clear here, and the alignment below is the verdict. */
   function applyLiveTranscript(text) {
     liveHeardText = text || "";
     var heardEl = el("liveHeardText");
     if (heardEl) { heardEl.textContent = liveHeardText; }
     el("liveHeardLine").hidden = !liveHeardText.trim();
     if (!live) { return; }
+    live.words.forEach(function (w) { w.liveLit = false; w.liveTent = false; w.liveMiss = false; });
+    renderLiveAyah(); // the verdict alignment below re-renders as it applies
     var words = live.words.map(function (w) { return w.text; });
     var heardWords = liveHeardText.trim() ? liveHeardText.trim().split(/\s+/) : [];
     var firstNewBad = applyLiveAlignment(liveAlign(words, heardWords, false));
-    // Karaoke modes stop at the wrong word: the recitation does NOT keep
-    // going — the word turns red, the correction is shown with it, and
-    // the user retries that word before continuing. Beginner keeps going
-    // (all words are on screen); Diagnostic never stops (whole-surah run).
-    if (firstNewBad >= 0 && (capMode === "medium" || capMode === "harder") && !liveDiag) {
+    // Karaoke stop (legacy): only while a take is actually live. The
+    // final slice lands after the mic has stopped — it must never pop
+    // the correction sheet over the recap the Done flow is building.
+    if (firstNewBad >= 0 && liveListening && (capMode === "medium" || capMode === "harder") && !liveDiag) {
       liveStoppedAt = firstNewBad;
       stopLiveListening();
       el("liveStatus").textContent = "Stopped at a wrong word — fix it, then keep going.";
@@ -2977,6 +3023,428 @@
     var heard = liveScore();
     if (heard === live.words.length && live.words.length) {
       el("liveStatus").textContent = "Beautiful — every word heard. Tap Next when you are ready.";
+    }
+  }
+
+  /* ================= Tarteel live tracking (Nov 29) =================
+     The locked model: the verse lights up AS the student recites, word
+     by word, while their voice is still going. Two engines feed ONE
+     monotonic pointer over the expected words:
+
+       · Groq segments (universal — the engine on iPhone Safari): a
+         second recorder on the same mic stream cuts the take into
+         short standalone segments (~2.5 s, ~0.75 s overlap, two
+         recorders ping-ponging). Each segment is a complete file the
+         ear transcribes in well under a second; its words commit in
+         order. Segment uploads stay the same small size all take
+         long — the old engine re-sent the WHOLE take every 2.5 s, so
+         its checks grew slower and sparser the longer you recited.
+       · Browser speech (Chrome / Edge / Android / desktop Safari):
+         SpeechRecognition finals commit words; interims only shade
+         the frontier (tentative — a ghost, never lit, can fall back).
+
+     The tracker never sets a verdict state, never stops the take,
+     never speaks, never logs a mistake. A lit word means "heard so
+     far". A word the recitation moves PAST unheard shows the live
+     miss (red, Tarteel-style) and moves the HUD mistake count — the
+     ear's current read, not a verdict. The verdict still comes from
+     the whole-take final pass (liveDone, liveAlign final=true),
+     which re-judges from the full transcript and overrules the live
+     read either way: a lit word can end red; a live-red word the
+     full take proves right ends gold. */
+
+  var TRACK_SEG_MS = 2500;    // segment length (Groq engine)
+  var TRACK_OVERLAP_MS = 750; // ping-pong overlap between segments
+  var track = null;
+
+  function trackNewState() {
+    return {
+      active: false, engine: null, srOnly: false, degraded: false,
+      exp: [],        // normalized expected words (filtered, like liveAlign)
+      expWord: [],    // filtered position -> index into live.words
+      ptr: 0,         // confirmed frontier (filtered position)
+      buf: [],        // committed heard words (normalized), in order
+      bufPos: 0,      // consumed prefix of buf
+      takeSeq: 0,     // liveTakeSeq the state belongs to
+      failStreak: 0,
+      segMime: "", segSlots: [], segTimers: [], segQueue: [], segSending: false,
+      sr: null, srSessionFinals: 0, srRestarts: 0, srHeard: []
+    };
+  }
+
+  /* (Re)build the tracker for the words now on the stage. The frontier
+     starts at the first word still awaiting a verdict (fresh take: 0;
+     sheet retry: the retried word). If an engine was live (a mid-take
+     reading switch rebuilds the take), it restarts on the new words. */
+  function trackReset() {
+    var resume = null;
+    if (track && track.active && track.engine) {
+      resume = { engine: track.engine, srOnly: track.srOnly };
+    }
+    trackStop();
+    track = trackNewState();
+    if (!live || !live.words) { return; }
+    live.words.forEach(function (w, i) {
+      w.liveLit = false; // a new take starts dark — its own lights only
+      w.liveTent = false;
+      w.liveMiss = false;
+      var n = normalizeArabic(w.text);
+      if (n) { track.exp.push(n); track.expWord.push(i); }
+    });
+    track.ptr = track.exp.length;
+    for (var k = 0; k < track.expWord.length; k++) {
+      var st = live.words[track.expWord[k]].state;
+      if (st === "pending" || st === "retry") { track.ptr = k; break; }
+    }
+    track.takeSeq = liveTakeSeq;
+    if (resume) {
+      track.srOnly = resume.srOnly;
+      track.takeSeq = liveTakeSeq;
+      if (resume.engine === "sr") { trackStartSR(); }
+      else if (resume.engine === "groq" && liveStream) { trackStartSegments(liveStream); }
+    }
+  }
+
+  function trackStopEngines() {
+    if (!track) { return; }
+    track.segTimers.forEach(function (t) { clearTimeout(t); });
+    track.segTimers = [];
+    track.segSlots.forEach(function (s) {
+      if (s && s.rec && s.rec.state !== "inactive") { try { s.rec.stop(); } catch (e) {} }
+    });
+    track.segSlots = [];
+    track.segQueue = [];
+    if (track.sr) {
+      var sr = track.sr;
+      track.sr = null;
+      sr.onresult = null; sr.onerror = null; sr.onend = null;
+      try { sr.stop(); } catch (e) {}
+    }
+    track.engine = null;
+  }
+
+  function trackStop() {
+    if (!track) { return; }
+    trackStopEngines();
+    track.active = false;
+    if (live && live.words) {
+      live.words.forEach(function (w) { w.liveTent = false; });
+    }
+  }
+
+  /* The lights pause; the take does not. One calm line, once — the
+     final pass still scores the whole take when the student finishes. */
+  function trackDegrade() {
+    if (!track || track.degraded) { return; }
+    track.degraded = true;
+    trackStopEngines();
+    var s = el("liveStatus");
+    if (s) { s.textContent = "Live lighting is paused — keep reciting, your take still counts."; }
+  }
+
+  function trackConfirm(filteredIdx) {
+    if (!track) { return; }
+    var wi = track.expWord[filteredIdx];
+    var w = live && live.words ? live.words[wi] : null;
+    if (w && (w.state === "pending" || w.state === "retry" || w.state === "dismissed")) {
+      w.liveLit = true;
+    }
+  }
+
+  /* Live miss (Tarteel, Nov 29 spec update): the recitation has moved
+     PAST this word without it being heard — the ear's current read is
+     that it was said wrong or skipped, so it shows red NOW, mid-
+     recitation, and the HUD mistake count moves. It is a display flag
+     only: the word's verdict state is untouched, nothing is logged,
+     and the whole-take final pass re-judges from the full transcript
+     and can clear it. A red word is a question, not a verdict. */
+  function trackFlagMiss(filteredIdx) {
+    if (!track) { return; }
+    var wi = track.expWord[filteredIdx];
+    var w = live && live.words ? live.words[wi] : null;
+    if (w && (w.state === "pending" || w.state === "retry") && !w.liveLit) {
+      w.liveMiss = true;
+    }
+  }
+
+  /* A heard token equal to the concatenation of the next 2–3 expected
+     words (recognizers join words — splitJoinedWords semantics). */
+  function trackJoinedLen(h, from) {
+    var e = track.exp;
+    if (from + 1 < e.length && e[from] + e[from + 1] === h) { return 2; }
+    if (from + 2 < e.length && e[from] + e[from + 1] + e[from + 2] === h) { return 3; }
+    return 0;
+  }
+
+  /* The monotonic matcher: consume committed heard words in order.
+     A word lights when it matches the frontier; a heard word matching
+     one or two words AHEAD moves the frontier past the gap (those
+     words stay unlit live — the final pass judges them); anything
+     else is an extra/substitution and is simply consumed. The
+     frontier never moves backward and a lit word never un-lights. */
+  function trackAdvance() {
+    if (!track || !live) { return; }
+    var e = track.exp;
+    while (track.bufPos < track.buf.length) {
+      var h = track.buf[track.bufPos];
+      if (track.ptr >= e.length) { track.bufPos++; continue; }
+      var jl = trackJoinedLen(h, track.ptr);
+      if (jl) {
+        for (var k = 0; k < jl; k++) { trackConfirm(track.ptr + k); }
+        track.ptr += jl; track.bufPos++; continue;
+      }
+      if (wordsEqual(h, e[track.ptr])) {
+        trackConfirm(track.ptr); track.ptr++; track.bufPos++; continue;
+      }
+      if (track.ptr + 1 < e.length && wordsEqual(h, e[track.ptr + 1])) {
+        trackFlagMiss(track.ptr); // moved past unheard — live red
+        track.ptr++; trackConfirm(track.ptr); track.ptr++; track.bufPos++; continue;
+      }
+      if (track.ptr + 2 < e.length && wordsEqual(h, e[track.ptr + 2])) {
+        trackFlagMiss(track.ptr);
+        trackFlagMiss(track.ptr + 1);
+        track.ptr += 2; trackConfirm(track.ptr); track.ptr++; track.bufPos++; continue;
+      }
+      track.bufPos++;
+    }
+  }
+
+  /* Commit heard words (a segment transcript or SR finals). Segment
+     transcripts dedupe their overlap against the tail of what was
+     already committed, so a word heard twice across the seam is
+     committed once. */
+  function trackFeedWords(words, dedupe) {
+    if (!track || !track.active || !live) { return; }
+    if (track.takeSeq !== liveTakeSeq) { return; }
+    var norm = [];
+    (words || []).forEach(function (w) {
+      var n = normalizeArabic(w);
+      if (n) { norm.push(n); }
+    });
+    if (dedupe && norm.length && track.buf.length) {
+      var maxK = Math.min(4, track.buf.length, norm.length);
+      for (var k = maxK; k > 0; k--) {
+        var ok = true;
+        for (var j = 0; j < k; j++) {
+          if (track.buf[track.buf.length - k + j] !== norm[j]) { ok = false; break; }
+        }
+        if (ok) { norm = norm.slice(k); break; }
+      }
+    }
+    if (!norm.length) { return; }
+    track.buf = track.buf.concat(norm);
+    trackAdvance();
+    renderLiveAyah();
+  }
+
+  function trackClearTentative() {
+    if (!live || !live.words) { return; }
+    live.words.forEach(function (w) { w.liveTent = false; });
+  }
+
+  /* SR interim: shade the frontier tentatively. Recomputed from the
+     confirmed frontier on every interim event; commits nothing. */
+  function trackFeedInterim(words) {
+    if (!track || !track.active || !live) { return; }
+    trackClearTentative();
+    var norm = [];
+    (words || []).forEach(function (w) {
+      var n = normalizeArabic(w);
+      if (n) { norm.push(n); }
+    });
+    var e = track.exp, ptr = track.ptr, i = 0;
+    function tent(filteredIdx) {
+      var w = live.words[track.expWord[filteredIdx]];
+      if (w && (w.state === "pending" || w.state === "retry")) { w.liveTent = true; }
+    }
+    while (i < norm.length && ptr < e.length) {
+      var h = norm[i];
+      var jl = 0;
+      if (ptr + 1 < e.length && e[ptr] + e[ptr + 1] === h) { jl = 2; }
+      else if (ptr + 2 < e.length && e[ptr] + e[ptr + 1] + e[ptr + 2] === h) { jl = 3; }
+      if (jl) { for (var k = 0; k < jl; k++) { tent(ptr + k); } ptr += jl; i++; continue; }
+      if (wordsEqual(h, e[ptr])) { tent(ptr); ptr++; i++; continue; }
+      if (ptr + 1 < e.length && wordsEqual(h, e[ptr + 1])) { ptr++; tent(ptr); ptr++; i++; continue; }
+      i++;
+    }
+    renderLiveAyah();
+  }
+
+  /* ---------- Groq segment engine ---------- */
+
+  function trackStartSegments(stream) {
+    if (!track || typeof MediaRecorder === "undefined") { trackDegrade(); return; }
+    track.engine = "groq";
+    track.active = true;
+    var mime = "";
+    ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"].forEach(function (m) {
+      if (!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) { mime = m; }
+    });
+    track.segMime = mime;
+    var slots = [{ rec: null, chunks: [] }, { rec: null, chunks: [] }];
+    track.segSlots = slots;
+    segBegin(slots[0], stream);
+    track.segTimers.push(setTimeout(function () {
+      if (track && track.active && track.engine === "groq") { segBegin(slots[1], stream); }
+    }, TRACK_SEG_MS));
+  }
+
+  function segBegin(slot, stream) {
+    if (!track || !track.active || track.engine !== "groq") { return; }
+    var rec;
+    try {
+      rec = track.segMime ? new MediaRecorder(stream, { mimeType: track.segMime })
+                          : new MediaRecorder(stream);
+    } catch (e) { trackDegrade(); return; }
+    slot.rec = rec;
+    slot.chunks = [];
+    var seq = track.takeSeq;
+    rec.ondataavailable = function (ev) {
+      if (ev.data && ev.data.size) { slot.chunks.push(ev.data); }
+    };
+    rec.onstop = function () {
+      var chunks = slot.chunks || [];
+      slot.chunks = [];
+      if (!track || !track.active || track.takeSeq !== seq || !chunks.length) { return; }
+      var blob = new Blob(chunks, { type: track.segMime || "audio/webm" });
+      if (blob.size) { track.segQueue.push(blob); segPump(); }
+    };
+    try { rec.start(); } catch (e) { trackDegrade(); return; }
+    track.segTimers.push(setTimeout(function () {
+      if (slot.rec && slot.rec.state !== "inactive") { try { slot.rec.stop(); } catch (e) {} }
+    }, TRACK_SEG_MS + TRACK_OVERLAP_MS));
+    track.segTimers.push(setTimeout(function () {
+      segBegin(slot, stream);
+    }, 2 * TRACK_SEG_MS));
+  }
+
+  /* One segment upload at a time, in the order the segments closed —
+     transcripts commit in recitation order. */
+  function segPump() {
+    if (!track || track.segSending || !track.segQueue.length) { return; }
+    var blob = track.segQueue.shift();
+    var seq = track.takeSeq;
+    track.segSending = true;
+    var form = new FormData();
+    form.append("file", blob, earUploadName(blob.type, "seg"));
+    form.append("language", "ar");
+    fetch(SABAQ_EAR_URL, { method: "POST", body: form }).then(function (res) {
+      return res.json().then(function (data) { return { ok: res.ok, data: data }; });
+    }).then(function (out) {
+      if (!track) { return; }
+      track.segSending = false;
+      if (track.takeSeq === seq && track.active) {
+        if (out.ok && out.data && typeof out.data.text === "string") {
+          track.failStreak = 0;
+          trackFeedWords(splitWords(out.data.text), true);
+        } else { segFailed(); }
+      }
+      segPump();
+    }).catch(function () {
+      if (!track) { return; }
+      track.segSending = false;
+      if (track.takeSeq === seq && track.active) { segFailed(); }
+      segPump();
+    });
+  }
+
+  function segFailed() {
+    if (!track) { return; }
+    track.failStreak++;
+    if (track.failStreak >= 2) { trackDegrade(); }
+  }
+
+  /* ---------- Browser speech engine ---------- */
+
+  function trackStartSR() {
+    if (!track || !SR_CTOR) { return false; }
+    var rec;
+    try { rec = new SR_CTOR(); } catch (e) { return false; }
+    track.engine = "sr";
+    track.active = true;
+    track.sr = rec;
+    track.srSessionFinals = 0;
+    rec.lang = "ar-SA";
+    rec.interimResults = true;
+    rec.continuous = true;
+    rec.maxAlternatives = 1;
+    rec.onresult = function (ev) {
+      if (!track || track.sr !== rec || !track.active) { return; }
+      track.srRestarts = 0;
+      var newFinals = "", interim = "", fc = 0, i, r;
+      for (i = 0; i < ev.results.length; i++) {
+        r = ev.results[i];
+        if (r.isFinal) {
+          fc++;
+          if (i >= track.srSessionFinals) {
+            newFinals += (newFinals ? " " : "") + r[0].transcript;
+          }
+        } else { interim += r[0].transcript; }
+      }
+      track.srSessionFinals = fc;
+      if (newFinals) {
+        if (track.srOnly) {
+          // No take recorder on this path — the SR finals ARE the
+          // take's transcript, the same source the old browser engine
+          // fed to the final pass.
+          track.srHeard.push(newFinals);
+          liveHeardText = track.srHeard.join(" ");
+          var he = el("liveHeardText");
+          if (he) { he.textContent = liveHeardText; }
+          el("liveHeardLine").hidden = false;
+        }
+        trackClearTentative();
+        trackFeedWords(splitWords(newFinals), false);
+      }
+      if (interim) {
+        el("liveInterimText").textContent = interim;
+        el("liveInterimLine").hidden = false;
+        trackFeedInterim(splitWords(interim));
+      }
+    };
+    rec.onerror = function (ev) {
+      if (!track || track.sr !== rec) { return; }
+      var code = ev && ev.error ? ev.error : "";
+      if (code === "aborted") { return; }
+      if (code === "not-allowed" || code === "service-not-allowed") {
+        if (track.srOnly) {
+          showLiveError("The mic needs permission. Allow it in your browser settings, then tap the mic again.");
+        }
+        trackDegrade();
+        return;
+      }
+      if ((code === "network" || code === "audio-capture") && !track.srOnly && liveStream) {
+        // The streaming engine stumbled — the Groq segments take over
+        // on the same stream; the take never notices.
+        var st = liveStream;
+        trackStopEngines();
+        trackStartSegments(st);
+        setLiveEarLine(EAR_GROQ);
+      }
+      // "no-speech" and friends: onend restarts the session.
+    };
+    rec.onend = function () {
+      if (!track || track.sr !== rec || !track.active) { return; }
+      track.srSessionFinals = 0; // a restarted session renumbers its results
+      if (track.srRestarts >= 12) { trackDegrade(); return; }
+      track.srRestarts++;
+      try { rec.start(); } catch (e) {}
+    };
+    try { rec.start(); } catch (e) { return false; }
+    return true;
+  }
+
+  /* Start the tracker for a take whose recorder is (or is about to be)
+     running on `stream`. SR where it exists off-iOS; segments else. */
+  function trackStart(stream) {
+    if (!track || !live) { return; }
+    track.takeSeq = liveTakeSeq;
+    if (SR_CTOR && !iosLikeDevice()) {
+      if (trackStartSR()) { setLiveEarLine(EAR_BROWSER); return; }
+    }
+    if (stream) {
+      trackStartSegments(stream);
+      setLiveEarLine(EAR_GROQ);
     }
   }
 
@@ -3150,10 +3618,18 @@
       else if (w.state === "fixed") { cls += " is-fixed"; }
       else if (w.state === "dismissed") { cls += " is-dismissed"; }
       else if (i === current) { cls += " is-current"; }
+      // Live tracking (Tarteel): a word the tracker has heard shows
+      // even in the hidden-ink modes — lighting up IS the reveal. A
+      // word the streaming engine is hearing right now ghosts in. A
+      // word the recitation moved past unheard shows the live miss —
+      // red now, mid-recitation; the final pass can still clear it.
+      if (w.liveLit && w.state !== "good" && w.state !== "fixed") { cls += " is-live"; }
+      else if (w.liveMiss && (w.state === "pending" || w.state === "retry")) { cls += " is-livemiss"; }
+      else if (w.liveTent && w.state === "pending") { cls += " is-hearing"; }
       // Mode visibility: medium + diagnostic keep pending words as
       // invisible placeholders (the line keeps its shape); harder shows
       // nothing until a word is said right.
-      if (w.state === "pending" || w.state === "retry") {
+      if ((w.state === "pending" || w.state === "retry") && !w.liveLit && !w.liveTent && !w.liveMiss) {
         if (capMode === "medium" || capMode === "diagnostic") { cls += " is-unheard"; }
         else if (capMode === "harder") { cls += " is-hidden"; }
       }
@@ -3170,7 +3646,14 @@
     });
     el("liveVerse").innerHTML = html;
     el("liveTranslit").textContent = ayah.translit || "";
-    el("liveScoreLine").textContent = "Heard " + liveScore() + " of " + live.words.length + " words";
+    // During a take, the count includes words lit live so far; after
+    // the final pass the flags clear and the count is the verdict's.
+    var heardShown = liveScore();
+    live.words.forEach(function (w) {
+      if (w.liveLit && w.state !== "good" && w.state !== "fixed") { heardShown++; }
+    });
+    el("liveScoreLine").textContent = "Heard " + heardShown + " of " + live.words.length + " words";
+    renderLiveHud();
     renderCapDetail();
     el("livePrevBtn").disabled = live.idx === 0;
     el("liveNextBtn").disabled = live.idx >= live.ayahs.length - 1;
@@ -3204,13 +3687,14 @@
     var ar = el("capDetailAr");
     ar.textContent = w.text;
     ar.className = "cap-detail-ar" +
-      ((w.state === "good" || w.state === "fixed") ? " is-good" : w.state === "bad" ? " is-bad" : "");
+      ((w.state === "good" || w.state === "fixed" || w.liveLit) ? " is-good" : w.state === "bad" ? " is-bad" : "");
     el("capDetailGloss").textContent = w.gloss || "";
     var stateTxt = "Word " + (idx + 1) + " of " + live.words.length;
     if (w.state === "good") { stateTxt += " — heard ✓"; }
     else if (w.state === "fixed") { stateTxt += " — fixed ✓"; }
     else if (w.state === "bad") { stateTxt += " — flagged, tap the word to see why"; }
     else if (w.state === "dismissed") { stateTxt += " — dismissed"; }
+    else if (w.liveLit) { stateTxt += " — heard ✓"; }
     else { stateTxt += " — recite it"; }
     el("capDetailState").textContent = stateTxt;
   }
@@ -3232,6 +3716,9 @@
                  state: "pending", heard: "" };
       });
     liveHeardText = "";
+    trackReset();
+    var hudTime = el("liveHudTime");
+    if (hudTime) { hudTime.textContent = "0:00"; }
     renderLiveAyah();
   }
 
@@ -3317,9 +3804,53 @@
     line.hidden = !ear;
   }
 
+  /* ---------- Tarteel session HUD (Nov 29 spec update) ----------
+     Timer, accuracy-so-far, mistakes-so-far, passage progress bar.
+     During a take the numbers are the tracker's live read (lit +
+     live-missed words are the judged ones); after the final pass the
+     same formulas read the verdict states, so the HUD never lies
+     about which pass it is showing. */
+  var liveHudTimer = null;
+  var liveHudStart = 0;
+
+  function renderLiveHud() {
+    var hud = el("liveHud");
+    if (!hud || !live || !live.words) { return; }
+    var judged = 0, right = 0, miss = 0;
+    live.words.forEach(function (w) {
+      if (w.state === "good" || w.state === "fixed") { judged++; right++; }
+      else if (w.state === "bad") { judged++; miss++; }
+      else if (w.liveLit) { judged++; right++; }
+      else if (w.liveMiss) { judged++; miss++; }
+    });
+    var acc = judged ? Math.round((right / judged) * 100) : 100;
+    el("liveHudAcc").textContent = acc + "% heard right";
+    el("liveHudMiss").textContent = miss + (miss === 1 ? " mistake" : " mistakes");
+    el("liveHudFill").style.width =
+      (live.words.length ? Math.round((judged / live.words.length) * 100) : 0) + "%";
+  }
+
+  function liveHudTick() {
+    if (!liveHudStart) { return; }
+    var s = Math.floor((Date.now() - liveHudStart) / 1000);
+    var t = el("liveHudTime");
+    if (t) { t.textContent = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+  }
+
   function setLiveMicUI(isListening) {
     el("liveMicBtn").classList.toggle("is-listening", isListening);
     el("liveMicBtnText").textContent = isListening ? "Tap to stop" : "Tap and recite";
+    if (isListening) {
+      var hud = el("liveHud");
+      if (hud) { hud.hidden = false; }
+      liveHudStart = Date.now();
+      liveHudTick();
+      if (liveHudTimer) { clearInterval(liveHudTimer); }
+      liveHudTimer = setInterval(liveHudTick, 500);
+    } else if (liveHudTimer) {
+      clearInterval(liveHudTimer);
+      liveHudTimer = null;
+    }
   }
 
   function showLiveError(msg) {
@@ -3333,10 +3864,12 @@
     if (liveDonePending) { liveDonePending = false; liveDone(); }
   }
 
-  /* Sends the whole take so far (cumulative blob) — MediaRecorder chunks
-     are sequential segments of one webm stream, so concatenating them in
-     order is a valid file. One send at a time; a slice that lands while
-     one is in flight queues a single re-send. */
+  /* Sends the whole take (cumulative blob) — MediaRecorder chunks are
+     sequential segments of one stream, so concatenating them in order
+     is a valid file. Since the Tarteel fix this runs ONCE, when the
+     take ends: during the take the tracker (segments / browser speech)
+     owns the lights, and re-sending a growing take every 2.5 s only
+     made the checks slower and sparser the longer the student recited. */
   function sendLiveSlice(isFinal) {
     var seq = liveTakeSeq;
     if (!liveChunks.length) { afterLiveSlice(); return; }
@@ -3347,7 +3880,7 @@
     liveSending = true;
     el("liveStatus").textContent = "Checking…";
     var form = new FormData();
-    form.append("file", blob, "live.webm");
+    form.append("file", blob, earUploadName(type, "live"));
     form.append("language", "ar");
     // No `prompt` — the Nov 3 prompt-hint test did not fix عم (clip 4 stayed 50).
     fetch(SABAQ_EAR_URL, { method: "POST", body: form }).then(function (res) {
@@ -3397,7 +3930,9 @@
         return;
       }
       liveRecorder.ondataavailable = function (ev) {
-        if (ev.data && ev.data.size) { liveChunks.push(ev.data); sendLiveSlice(false); }
+        // Accumulate only — the take is sent whole, once, when it ends.
+        // The live lights belong to the tracker (started below).
+        if (ev.data && ev.data.size) { liveChunks.push(ev.data); }
       };
       liveRecorder.onstop = function () {
         stream.getTracks().forEach(function (t) { t.stop(); });
@@ -3416,6 +3951,7 @@
       liveListening = true;
       setLiveMicUI(true);
       el("liveStatus").textContent = "Listening… recite now";
+      trackStart(stream); // Tarteel: words light as the student recites
       liveMaxTimer = setTimeout(function () {
         stopLiveListening();
         el("liveStatus").textContent = "Time's up — tap Done to see your score.";
@@ -3425,97 +3961,101 @@
     });
   }
 
-  function startLiveBrowser() {
-    try {
-      liveSR = new SR();
-    } catch (e) {
-      showLiveError("Live feedback could not start in this browser — try Chrome, Edge or a modern Safari.");
-      return;
-    }
-    liveSR.lang = "ar-SA";
-    liveSR.interimResults = true;
-    liveSR.continuous = true;
-    liveSR.maxAlternatives = 1;
-    var finalSoFar = liveHeardText;
-    liveSR.onresult = function (ev) {
-      var interim = "";
-      for (var i = ev.resultIndex; i < ev.results.length; i++) {
-        var r = ev.results[i];
-        if (r.isFinal) { finalSoFar += (finalSoFar ? " " : "") + r[0].transcript; }
-        else { interim += r[0].transcript; }
-      }
-      if (interim) {
-        el("liveInterimText").textContent = interim;
-        el("liveInterimLine").hidden = false;
-      }
-      if (finalSoFar !== liveHeardText) { applyLiveTranscript(finalSoFar); }
-    };
-    liveSR.onerror = function (ev) {
-      var code = ev && ev.error ? ev.error : "unknown";
-      liveListening = false;
-      setLiveMicUI(false);
-      el("liveInterimLine").hidden = true;
-      if (code === "aborted") { return; }
-      if (code === "not-allowed" || code === "service-not-allowed") {
-        showLiveError("The mic needs permission. Allow it in your browser settings, then tap the mic again.");
-      } else if (code === "no-speech") {
-        showLiveError("I did not hear anything — check your mic and try again.");
-      } else if (code === "network") {
-        showLiveError("Listening needs internet. Check your connection and try again.");
-      } else {
-        showLiveError("Listening stopped — tap the mic to try again.");
-      }
-    };
-    liveSR.onend = function () {
-      if (!liveListening) { return; }
-      liveListening = false;
-      setLiveMicUI(false);
-      el("liveInterimLine").hidden = true;
-      el("liveStatus").textContent = "Listening stopped — tap the mic to try again.";
-    };
+  /* SR-only take (no Groq ear reachable — the pre-v3 fallback shape):
+     browser speech is both the tracker and the take's transcript. */
+  function startLiveSRtake() {
+    if (!track) { trackReset(); }
+    track.srOnly = true;
     liveListening = true;
     setLiveMicUI(true);
     setLiveEarLine(EAR_BROWSER);
     el("liveStatus").textContent = "Listening… recite now";
-    try {
-      liveSR.start();
-    } catch (e) {
+    if (!trackStartSR()) {
       liveListening = false;
       setLiveMicUI(false);
-      showLiveError("Listening stopped — tap the mic to try again.");
+      showLiveError("Live feedback could not start in this browser — try Chrome, Edge or a modern Safari.");
+      return;
     }
+    liveMaxTimer = setTimeout(function () {
+      stopLiveListening();
+      el("liveStatus").textContent = "Time's up — tap Done to see your score.";
+    }, LIVE_MAX_MS);
+  }
+
+  /* 3-2-1 session countdown (Tarteel, Nov 29 spec update): after the
+     tap, the stage counts down before listening opens — the student
+     settles, then recites. Tapping the mic during the count cancels. */
+  var liveCounting = false;
+  var liveCountTimer = null;
+
+  function runLiveCountdown(done) {
+    var box = el("liveCount");
+    if (!box) { done(); return; }
+    var n = 3;
+    box.hidden = false;
+    box.textContent = String(n);
+    liveCountTimer = setInterval(function () {
+      n--;
+      if (n <= 0) {
+        clearInterval(liveCountTimer);
+        liveCountTimer = null;
+        box.hidden = true;
+        done();
+      } else {
+        box.textContent = String(n);
+      }
+    }, 650);
+  }
+
+  function cancelLiveCountdown() {
+    if (liveCountTimer) { clearInterval(liveCountTimer); liveCountTimer = null; }
+    var box = el("liveCount");
+    if (box) { box.hidden = true; }
+    liveCounting = false;
   }
 
   function startLiveListening() {
-    if (!live || liveListening || liveSending) { return; }
+    if (!live || liveListening || liveSending || liveCounting) { return; }
     el("liveSummary").hidden = true;
     el("liveHeardLine").hidden = true;
     el("liveInterimLine").hidden = true;
     el("liveStatus").classList.remove("practice-error");
-    if (groqAvailable()) {
-      startLiveGroq();
-    } else if (SR) {
-      startLiveBrowser();
-    } else {
+    trackReset(); // fresh frontier for this take (sheet retry: the retried word)
+    if (!groqAvailable() && !SR_CTOR) {
       showLiveError("Live feedback needs a browser that can use your microphone — try Chrome, Edge or a modern Safari.");
+      return;
     }
+    liveCounting = true;
+    el("liveStatus").textContent = "Get ready…";
+    runLiveCountdown(function () {
+      liveCounting = false;
+      if (!live) { return; } // stage closed during the count
+      if (groqAvailable()) {
+        startLiveGroq();
+      } else {
+        startLiveSRtake();
+      }
+    });
   }
 
   function stopLiveListening() {
+    cancelLiveCountdown();
     if (liveMaxTimer) { clearTimeout(liveMaxTimer); liveMaxTimer = null; }
+    // An SR-only take has no recorder/onstop to land its Done — when
+    // Done is waiting on this stop, finalize from the SR transcript.
+    var srOnlyDone = !!(track && track.srOnly && liveDonePending);
+    trackStop();
     if (liveRecorder && liveRecorder.state !== "inactive") {
       try { liveRecorder.stop(); } catch (e) {}
     }
     liveListening = false;
     setLiveMicUI(false);
-    if (liveSR) {
-      try { liveSR.stop(); } catch (e) {}
-      liveSR = null;
-    }
+    if (srOnlyDone) { liveDonePending = false; liveDone(); }
   }
 
   function toggleLiveMic() {
     if (!live) { return; }
+    if (liveCounting) { cancelLiveCountdown(); el("liveStatus").textContent = ""; return; }
     if (liveListening) { liveWantFinal = true; stopLiveListening(); return; }
     if (liveSending) { return; } // let the last check finish
     stopTeacherVoice(); // the teacher never talks over a recitation
@@ -3543,6 +4083,12 @@
     liveDiagStats.tallied[live.idx] = true;
     var words = live.words.map(function (w) { return w.text; });
     var heardWords = liveHeardText.trim() ? liveHeardText.trim().split(/\s+/) : [];
+    /* Tarteel (Nov 29): advancing mid-take means the whole-take
+       transcript has not landed — the tracker's committed words are
+       the hearing so far. Use whichever source heard more. */
+    if (track && track.active && track.takeSeq === liveTakeSeq && track.buf.length > heardWords.length) {
+      heardWords = track.buf.slice();
+    }
     // Final pass: flag every missed word, including trailing ones.
     applyLiveAlignment(liveAlign(words, heardWords, true));
     var st = liveDiagStats;
@@ -4052,6 +4598,9 @@
     live.words.forEach(function (w) {
       w.state = (w.state === "bad") ? "retry" : "pending";
       w.heard = "";
+      w.liveLit = false;
+      w.liveTent = false;
+      w.liveMiss = false;
     });
     // The re-take replaces this ayah's lesson tally (v4c).
     if (live.lessonStats) { delete live.lessonStats.perAyah[live.idx]; }
@@ -4362,7 +4911,7 @@
     if (!blob.size) { if (isFinal) { applyPlacementTranscript(""); } return; }
     placementSending = true;
     var form = new FormData();
-    form.append("file", blob, "placement.webm");
+    form.append("file", blob, earUploadName(type, "placement"));
     form.append("language", "ar");
     fetch(SABAQ_EAR_URL, { method: "POST", body: form }).then(function (res) {
       return res.json().then(function (data) { return { ok: res.ok, data: data }; });
