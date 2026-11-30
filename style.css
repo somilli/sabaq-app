@@ -5530,3 +5530,91 @@ input, select, textarea {
   }
   #screen-live .stage-qiraat-btn { padding: 0 8px; }
 }
+
+/* =====================================================================
+   TARTEEL LIVE TRACKING (Nov 29, 2026) — words light AS the student
+   recites. is-live = heard by the live tracker (emerald, like a word
+   the final pass accepted — the final pass is still the verdict and
+   can overrule it). is-hearing = the streaming engine is hearing this
+   word right now: a dashed gold ghost, visible but not yet lit.
+   Both states must defeat the hidden-ink visibilities (is-unheard /
+   is-hidden): lighting up IS the reveal.
+   ===================================================================== */
+.cap-word.is-live {
+  color: var(--v6-emerald-dark);
+  background: var(--v6-emerald-tint);
+  border-radius: 12px;
+  font-weight: 700;
+  visibility: visible;
+}
+.cap-word.is-hearing {
+  visibility: visible;
+  background: #FFF1CF;
+  outline: 2px dashed var(--v6-gold-rich);
+  border-radius: 12px;
+  opacity: 0.65;
+}
+
+/* Live miss (Tarteel spec update): the recitation moved past this
+   word unheard — it appears in red NOW, mid-recitation. Same red
+   family as the final pass's is-bad; the final pass can clear it. */
+.cap-word.is-livemiss {
+  color: #C0392B;
+  background: #FDECEA;
+  border-radius: 12px;
+  font-weight: 700;
+  visibility: visible;
+}
+
+/* Session HUD: timer · accuracy-so-far · mistakes-so-far, over a
+   thin passage progress bar. Template skin: white surface, 1px
+   border, no shadow. */
+.live-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 14px;
+  padding: 10px 16px;
+  background: #FFFFFF;
+  border: 1px solid var(--v6-line, #E2EDE6);
+  border-radius: 16px;
+}
+.live-hud[hidden] { display: none; }
+.live-hud-item {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1A1A1A;
+  font-variant-numeric: tabular-nums;
+}
+.live-hud-bar {
+  flex: 1 1 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--v6-line, #E2EDE6);
+  overflow: hidden;
+}
+.live-hud-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--v6-gold-rich, #C99700);
+  transition: width 0.35s ease;
+}
+
+/* 3-2-1 countdown: a big calm number over the stage while the
+   session is about to open. */
+.live-count {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 120px;
+  font-weight: 700;
+  color: var(--v6-emerald-dark, #0B5D43);
+  background: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+.live-count[hidden] { display: none; }

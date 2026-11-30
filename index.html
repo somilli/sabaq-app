@@ -502,6 +502,18 @@
     <button class="ghost-btn cap-teacher" type="button" id="liveTeacherBtn"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M8 5v14l11-7z"/></svg> Listen to your teacher</button>
     <p class="cap-teacher-note" id="liveTeacherNote">Hear line 1 first, up to 3 times — then you recite.</p>
 
+    <!-- Tarteel session HUD (Nov 29, spec update from Sory's reference
+         video): while a take runs — elapsed time, accuracy-so-far,
+         mistakes-so-far, and a thin passage progress bar. It sits
+         above the mic so it stays in the first screenful while the
+         student recites, and freezes on the last read at take end. -->
+    <div class="live-hud" id="liveHud" hidden>
+      <span class="live-hud-item" id="liveHudTime">0:00</span>
+      <span class="live-hud-item" id="liveHudAcc">100% heard right</span>
+      <span class="live-hud-item" id="liveHudMiss">0 mistakes</span>
+      <div class="live-hud-bar"><div class="live-hud-fill" id="liveHudFill"></div></div>
+    </div>
+
     <div class="stage-mic-zone">
       <button class="mic-btn" type="button" id="liveMicBtn" aria-label="Tap and recite">
         <span class="mic-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg></span>
@@ -516,6 +528,9 @@
       <p class="heard-line interim" id="liveInterimLine" hidden><strong>Listening&hellip;</strong> <span id="liveInterimText"></span></p>
       <p class="heard-line" id="liveHeardLine" hidden><strong>What I heard:</strong> <span id="liveHeardText"></span></p>
     </div>
+
+    <!-- 3-2-1 countdown before listening opens (Tarteel session start). -->
+    <div class="live-count" id="liveCount" hidden aria-live="polite"></div>
 
     <div class="live-nav">
       <button class="ghost-btn" type="button" id="livePrevBtn">&larr; Prev</button>
