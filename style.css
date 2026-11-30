@@ -1362,27 +1362,6 @@ button:focus-visible {
   text-align: center;
 }
 
-.lf-word {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 10px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.lf-word.is-current { background: var(--card); outline: 2px solid var(--gold); }
-
-.lf-word.is-good { color: var(--gold); font-weight: 700; }
-
-.lf-word.is-bad { color: var(--red); font-weight: 700; }
-
-.lf-word.is-fixed {
-  color: var(--gold);
-  font-weight: 700;
-  text-decoration: underline wavy var(--red);
-  text-underline-offset: 8px;
-}
-
 .live-score {
   margin: 0 0 4px;
   font-size: 17px;
@@ -2612,7 +2591,7 @@ body.stage-open .app { padding-bottom: 32px; }
 /* ---------- 1d. MOTION: word-feedback animation ----------
    Colour / underline ONLY on the Arabic itself — the words never
    scale, bounce or move, so the text stays perfectly readable. */
-.cap-word, .lf-word, .placement-word, .flow-word, .flow-ayah {
+.cap-word, .placement-word, .flow-word, .flow-ayah {
   transition: color 0.25s ease, background-color 0.25s ease,
     outline-color 0.25s ease;
 }
@@ -3648,8 +3627,6 @@ body {
 }
 .live-ayah, .live-surah, .live-score { color: #FDFCF8; }
 .live-verse { color: #FDFCF8; }
-#screen-live .lf-word.is-good, #screen-live .lf-word.is-fixed { color: #E9BC55; }
-#screen-live .lf-word.is-bad { color: #F0856F; }
 .live-honest, .practice-status, .heard-line,
 .cap-mode-note, .cap-teacher-note, .verse-translation {
   color: rgba(253, 252, 248, 0.68);
@@ -4161,10 +4138,6 @@ body {
   border-radius: 12px;
   font-weight: 700;
 }
-#screen-live .lf-word.is-good, #screen-live .lf-words.is-fixed { color: var(--v6-emerald-dark); }
-#screen-live .lf-word.is-bad { color: #C0392B; }
-.lf-word.is-current { background: #FFF1CF; outline: 2px solid var(--v6-gold-rich); }
-.lf-word.is-good { color: var(--v6-emerald-dark); }
 .live-honest, .practice-status, .heard-line,
 .cap-mode-note, .cap-teacher-note, .verse-translation {
   color: var(--v6-muted);
@@ -5531,15 +5504,29 @@ input, select, textarea {
   #screen-live .stage-qiraat-btn { padding: 0 8px; }
 }
 
+
 /* =====================================================================
-   TARTEEL LIVE TRACKING (Nov 29, 2026) — words light AS the student
-   recites. is-live = heard by the live tracker (emerald, like a word
-   the final pass accepted — the final pass is still the verdict and
-   can overrule it). is-hearing = the streaming engine is hearing this
-   word right now: a dashed gold ghost, visible but not yet lit.
-   Both states must defeat the hidden-ink visibilities (is-unheard /
-   is-hidden): lighting up IS the reveal.
+   SESSION ROOM — the Tarteel session UI (Nov 29, 2026)
+   One section owns the whole recitation-session presentation: the
+   live word states, the HUD, the countdown, and the dark immersive
+   room a student enters for a take (#screen-live.in-session). The
+   light app keeps the approved Brilliant-template system untouched;
+   the room is a deliberate dark chamber inside the house — entered
+   on the mic tap, exited when the take stops, back to the light
+   stage for the summary and the teacher. All session motion is
+   transform / opacity / colour, so a mid phone never pays layout
+   for it, and the tracker's targeted DOM sync (syncLiveWordDom)
+   means the word nodes persist — these transitions finally run.
    ===================================================================== */
+
+/* ----- Live word states (the tracker) -----
+   is-live = heard by the live tracker (the final pass is still the
+   verdict and can overrule it). is-hearing = the streaming engine is
+   hearing this word right now: a dashed gold ghost, visible but not
+   yet lit. is-livemiss = the recitation moved past the word unheard:
+   red NOW, mid-recitation (Tarteel) — a display read only. Both
+   reveal states must defeat the hidden-ink visibilities (is-unheard
+   / is-hidden): lighting up IS the reveal. */
 .cap-word.is-live {
   color: var(--v6-emerald-dark);
   background: var(--v6-emerald-tint);
@@ -5554,10 +5541,6 @@ input, select, textarea {
   border-radius: 12px;
   opacity: 0.65;
 }
-
-/* Live miss (Tarteel spec update): the recitation moved past this
-   word unheard — it appears in red NOW, mid-recitation. Same red
-   family as the final pass's is-bad; the final pass can clear it. */
 .cap-word.is-livemiss {
   color: #C0392B;
   background: #FDECEA;
@@ -5566,9 +5549,9 @@ input, select, textarea {
   visibility: visible;
 }
 
-/* Session HUD: timer · accuracy-so-far · mistakes-so-far, over a
-   thin passage progress bar. Template skin: white surface, 1px
-   border, no shadow. */
+/* ----- Session HUD -----
+   Base = the light card the stage has always shown (it freezes on
+   the last read after a take). The room restyles it below. */
 .live-hud {
   display: flex;
   flex-wrap: wrap;
@@ -5602,19 +5585,383 @@ input, select, textarea {
   transition: width 0.35s ease;
 }
 
-/* 3-2-1 countdown: a big calm number over the stage while the
-   session is about to open. */
-.live-count {
+/* ----- Countdown: an emerald room of its own -----
+   "Session starting in", a huge soft numeral, and a ring that
+   sweeps the whole count (3 ticks x 650ms in JS). The wrap is
+   pointer-events:none so the mic tap-to-cancel lands through it. */
+.live-count-wrap {
   position: fixed;
   inset: 0;
   z-index: 60;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 120px;
-  font-weight: 700;
-  color: var(--v6-emerald-dark, #0B5D43);
-  background: rgba(255, 255, 255, 0.55);
+  gap: 20px;
+  background: radial-gradient(130% 95% at 50% 0%, #15A96F 0%, #0B8A5C 48%, #065F46 100%);
   pointer-events: none;
 }
+.live-count-wrap[hidden] { display: none; }
+.live-count-label {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.live-count-stage {
+  position: relative;
+  width: 172px;
+  height: 172px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.count-ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.count-ring circle { fill: none; stroke-width: 6; }
+.count-ring-bg { stroke: rgba(255, 255, 255, 0.25); }
+.count-ring-fg {
+  stroke: #FFFFFF;
+  stroke-linecap: round;
+  stroke-dasharray: 326.7;
+  stroke-dashoffset: 326.7;
+}
+.live-count-wrap:not([hidden]) .count-ring-fg {
+  animation: sess-ring 1.95s linear forwards;
+}
+.live-count {
+  color: #FFFFFF;
+  font-size: 104px;
+  font-weight: 600;
+  line-height: 1;
+}
 .live-count[hidden] { display: none; }
+.live-count.tick { animation: sess-pop 0.55s cubic-bezier(0.22, 0.68, 0.24, 1) both; }
+.live-count-sub {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 15px;
+}
+@keyframes sess-ring { to { stroke-dashoffset: 0; } }
+@keyframes sess-pop {
+  0% { opacity: 0; transform: scale(1.22); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ----- The room -----
+   Deep navy edge to edge; nothing competes with the passage.
+   Slim top row, the passage as hero on one calm panel, a quiet
+   stats row + thin progress line, one big circular control. */
+body.session-on { overflow: hidden; }
+body.session-on .sheet-overlay { z-index: 70; } /* corrections stay reachable mid-take */
+
+#screen-live.in-session {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  padding: max(12px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #1B3453 0%, #132A44 55%, #0C1F33 100%);
+  color: #EDF3F9;
+  animation: sess-in 0.38s ease both;
+}
+@keyframes sess-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* In the room, the stage's furniture goes silent. */
+#screen-live.in-session .cap-teacher,
+#screen-live.in-session .cap-teacher-note,
+#screen-live.in-session .teacher-panel,
+#screen-live.in-session .stage-tools,
+#screen-live.in-session .recap-card,
+#screen-live.in-session .live-summary,
+#screen-live.in-session .live-honest,
+#screen-live.in-session .ear-line,
+#screen-live.in-session .heard-line,
+#screen-live.in-session .cap-detail,
+#screen-live.in-session #liveTranslit,
+#screen-live.in-session .live-score { display: none; }
+
+/* Slim top row: close, the session label, the reading toggle —
+   all demoted to quiet glass. */
+#screen-live.in-session .stage-topbar {
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+#screen-live.in-session .stage-close {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: rgba(237, 243, 249, 0.9);
+  font-size: 24px;
+}
+#screen-live.in-session .stage-progress { display: none; }
+#screen-live.in-session .stage-progress-wrap { padding-top: 0; }
+#screen-live.in-session .stage-progress-wrap .live-ayah {
+  margin: 0;
+  text-align: center;
+  background: transparent;
+  color: rgba(237, 243, 249, 0.66);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+#screen-live.in-session .stage-qiraat {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+}
+#screen-live.in-session .stage-qiraat-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  color: rgba(237, 243, 249, 0.7);
+  font-size: 13px;
+}
+#screen-live.in-session .stage-qiraat-btn.is-on {
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+}
+
+/* The passage is the hero: one calm panel, large white Arabic,
+   generous leading, right-aligned mushaf flow. The surah label
+   drops to a quiet line under the text, Tarteel-style. */
+#screen-live.in-session .stage-hero {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 8px 0 0;
+  padding: 28px 20px 22px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  box-shadow: none;
+}
+#screen-live.in-session .live-verse.cap-line {
+  order: 1;
+  margin: 0;
+  text-align: right;
+  font-size: 34px;
+}
+#screen-live.in-session .stage-hero .live-surah {
+  order: 2;
+  margin: 18px 0 0;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: rgba(237, 243, 249, 0.55);
+}
+
+/* Words in the room: pure Arabic — the grammar pills and glosses
+   stay on the light stage, where word study lives. */
+#screen-live.in-session .cap-word {
+  padding: 2px 3px;
+  margin: 0;
+  border-radius: 8px;
+  cursor: default;
+}
+#screen-live.in-session .cap-pills,
+#screen-live.in-session .cap-gloss { display: none; }
+#screen-live.in-session .cap-ar {
+  font-size: 34px;
+  line-height: 2.15;
+  padding-bottom: 0;
+  color: #D9E6F2;
+  transition: color 0.3s ease, background-color 0.3s ease, opacity 0.3s ease;
+}
+/* Concealed: a navy bar where the word waits — the page keeps its
+   shape, and the reveal lands in the word's own place. */
+#screen-live.in-session .cap-word.is-unheard { visibility: visible; }
+#screen-live.in-session .cap-word.is-unheard .cap-ar,
+#screen-live.in-session .cap-word.is-hidden .cap-ar {
+  color: transparent;
+  background: #2E5FA3;
+  border-radius: 7px;
+}
+#screen-live.in-session .cap-word.is-hidden { display: inline-block; }
+/* Heard live: the bar dissolves into gold — accepted Quranic text
+   keeps the gold discipline, warmed for navy. */
+#screen-live.in-session .cap-word.is-live {
+  background: transparent;
+  font-weight: 400;
+}
+#screen-live.in-session .cap-word.is-live .cap-ar {
+  color: #EAC76A;
+  background: transparent;
+}
+/* Verdict colours, if a re-render lands while the room is up. */
+#screen-live.in-session .cap-word.is-good .cap-ar,
+#screen-live.in-session .cap-word.is-fixed .cap-ar { color: #EAC76A; }
+#screen-live.in-session .cap-word.is-bad .cap-ar { color: #FF8A76; }
+#screen-live.in-session .cap-word.is-dismissed .cap-ar { color: rgba(237, 243, 249, 0.45); }
+/* The frontier ghost: dashed gold, the word being heard right now. */
+#screen-live.in-session .cap-word.is-hearing {
+  background: rgba(234, 199, 106, 0.10);
+  outline: 1.5px dashed rgba(234, 199, 106, 0.65);
+  opacity: 1;
+}
+#screen-live.in-session .cap-word.is-hearing .cap-ar { color: #EDF3F9; }
+/* Live miss: red now, mid-recitation. */
+#screen-live.in-session .cap-word.is-livemiss {
+  background: rgba(255, 110, 90, 0.10);
+  font-weight: 400;
+}
+#screen-live.in-session .cap-word.is-livemiss .cap-ar {
+  color: #FF8A76;
+  background: transparent;
+}
+/* The current word: only a whisper of gold underneath. */
+#screen-live.in-session .cap-word.is-current {
+  background: rgba(234, 199, 106, 0.07);
+  outline: none;
+  box-shadow: inset 0 -2px 0 rgba(234, 199, 106, 0.55);
+}
+
+/* HUD in the room: quiet pills over a hairline progress bar. */
+#screen-live.in-session .live-hud {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  margin: 16px 0 0;
+  padding: 0 2px;
+  gap: 8px;
+}
+#screen-live.in-session .live-hud-item {
+  padding: 5px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(237, 243, 249, 0.85);
+  font-size: 13px;
+}
+#screen-live.in-session #liveHudAcc {
+  background: rgba(46, 204, 143, 0.13);
+  border-color: rgba(46, 204, 143, 0.25);
+  color: #B9E8CF;
+}
+#screen-live.in-session #liveHudMiss {
+  background: rgba(255, 110, 90, 0.13);
+  border-color: rgba(255, 110, 90, 0.28);
+  color: #FFB4A6;
+}
+#screen-live.in-session .live-hud-bar {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.13);
+}
+#screen-live.in-session .live-hud-fill {
+  background: #EAC76A;
+  transition: width 0.45s ease;
+}
+
+/* One big circular control. Idle: the mic. Listening: a stop
+   square, ringed by the pulse the v7 stage already drew — now in
+   sea-glass tones on navy. The label text retires in the room. */
+#screen-live.in-session .stage-mic-zone { margin-top: 12px; }
+#screen-live.in-session .mic-btn {
+  width: 84px;
+  height: 84px;
+  margin-top: 2px;
+  border: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #1DB584 0%, #0E9F6E 55%, #0B7A55 100%);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+  transition: transform 0.15s ease, box-shadow 0.25s ease;
+}
+#screen-live.in-session .mic-btn:active:not(:disabled) {
+  transform: scale(0.93);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+#screen-live.in-session .mic-text { display: none; }
+#screen-live.in-session .mic-stop-icon { display: none; }
+#screen-live.in-session .mic-btn.is-listening .mic-icon { display: none; }
+#screen-live.in-session .mic-btn.is-listening .mic-stop-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#screen-live.in-session .mic-btn.is-listening {
+  background: radial-gradient(circle at 32% 26%, #1DB584 0%, #0E9F6E 55%, #0B7A55 100%);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+#screen-live.in-session .mic-btn.is-listening::before,
+#screen-live.in-session .mic-btn.is-listening::after {
+  border-color: rgba(120, 230, 190, 0.45);
+}
+#screen-live.in-session .practice-status {
+  min-height: 22px;
+  margin: 12px 0 0;
+  color: rgba(237, 243, 249, 0.78);
+  font-size: 14.5px;
+}
+#screen-live.in-session .practice-status.practice-error { color: #FFB4A6; }
+
+/* Prev / Done / Next: demoted to quiet text — Done alone carries
+   a gold pill, the way out of the ayah. */
+#screen-live.in-session .live-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+#screen-live.in-session .live-nav .ghost-btn,
+#screen-live.in-session .live-nav .primary-btn {
+  margin: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: rgba(237, 243, 249, 0.72);
+  font-size: 15px;
+  font-weight: 600;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+#screen-live.in-session .live-nav #liveDoneBtn {
+  padding: 0 24px;
+  background: #EAC76A;
+  color: #0C1F33;
+  font-weight: 700;
+}
+#screen-live.in-session .live-nav .ghost-btn:active,
+#screen-live.in-session .live-nav .primary-btn:active { transform: scale(0.95); }
+#screen-live.in-session .live-nav .ghost-btn:disabled,
+#screen-live.in-session .live-nav .primary-btn:disabled {
+  opacity: 0.35;
+  transform: none;
+}
+
+/* Reduced motion: the room arrives and the words change colour —
+   nothing sweeps, pops or pulses. */
+@media (prefers-reduced-motion: reduce) {
+  #screen-live.in-session { animation: none; }
+  .live-count.tick { animation: none; }
+  .live-count-wrap:not([hidden]) .count-ring-fg {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  #screen-live.in-session .cap-ar { transition: none; }
+  #screen-live.in-session .mic-btn,
+  #screen-live.in-session .live-nav .ghost-btn,
+  #screen-live.in-session .live-nav .primary-btn { transition: none; }
+  #screen-live.in-session .live-hud-fill { transition: none; }
+}
+
+/* The mic's stop glyph exists only for the listening room; on the
+   light stage (and before any take) it must never render. */
+.mic-stop-icon { display: none; }
