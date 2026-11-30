@@ -50,7 +50,8 @@ information, not wallpaper.
 | caption | 12.5 / 1.45 | 500 | captions, meta |
 | kicker | 11.5 / 1.3, +0.09em, upper | 700 | eyebrows — emerald-deep or ink-40 |
 | button | 16 / 1.25 | 600 | every button label |
-| verse | 40 / 1.9 | 400 | the practice-stage hero (Scheherazade) |
+| verse line | 30 / 2.1 (Arabic) | 400 | the practice caption line (Scheherazade) |
+| verse detail | 34 / 1.9 (Arabic) | 400 | the current-word strip under the line |
 
 Headlines are **600, never 800** — premium type is medium-weight and quiet;
 shouting is what templates do.
