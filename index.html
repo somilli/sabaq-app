@@ -517,6 +517,7 @@
     <div class="stage-mic-zone">
       <button class="mic-btn" type="button" id="liveMicBtn" aria-label="Tap and recite">
         <span class="mic-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg></span>
+        <span class="mic-stop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg></span>
         <span class="mic-text" id="liveMicBtnText">Tap and recite</span>
       </button>
       <!-- Honest line: small, under the mic (spec §5.1) — moved here Nov 8;
@@ -529,8 +530,23 @@
       <p class="heard-line" id="liveHeardLine" hidden><strong>What I heard:</strong> <span id="liveHeardText"></span></p>
     </div>
 
-    <!-- 3-2-1 countdown before listening opens (Tarteel session start). -->
-    <div class="live-count" id="liveCount" hidden aria-live="polite"></div>
+    <!-- 3-2-1 countdown before listening opens (Tarteel session start):
+         an emerald room of its own — small caps label, a huge soft
+         numeral, and a ring that sweeps the full count. The numeral
+         element (#liveCount) keeps its id/hidden contract; the wrap
+         carries the presentation. pointer-events stay off so the mic
+         tap-to-cancel still lands during the count. -->
+    <div class="live-count-wrap" id="liveCountWrap" hidden aria-live="polite">
+      <p class="live-count-label">Session starting in</p>
+      <div class="live-count-stage">
+        <svg class="count-ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="count-ring-bg" cx="60" cy="60" r="52"></circle>
+          <circle class="count-ring-fg" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="live-count" id="liveCount" hidden>3</div>
+      </div>
+      <p class="live-count-sub">Find your place — then recite</p>
+    </div>
 
     <div class="live-nav">
       <button class="ghost-btn" type="button" id="livePrevBtn">&larr; Prev</button>

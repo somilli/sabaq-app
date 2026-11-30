@@ -3129,6 +3129,7 @@
     track.active = false;
     if (live && live.words) {
       live.words.forEach(function (w) { w.liveTent = false; });
+      syncLiveWordDom(); // the frontier ghost clears with the take
     }
   }
 
@@ -3234,7 +3235,7 @@
     if (!norm.length) { return; }
     track.buf = track.buf.concat(norm);
     trackAdvance();
-    renderLiveAyah();
+    syncLiveWordDom(); // targeted class toggles — never a full re-render mid-take
   }
 
   function trackClearTentative() {
@@ -3267,7 +3268,7 @@
       if (ptr + 1 < e.length && wordsEqual(h, e[ptr + 1])) { ptr++; tent(ptr); ptr++; i++; continue; }
       i++;
     }
-    renderLiveAyah();
+    syncLiveWordDom(); // interims fire several times a second — classes only
   }
 
   /* ---------- Groq segment engine ---------- */
@@ -3592,6 +3593,69 @@
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  /* The class string for one caption word — the single source of
+     truth shared by the full render (renderLiveAyah) and the live
+     tracker's targeted sync (syncLiveWordDom), so the two can never
+     drift apart. State language: good/bad/fixed/dismissed are the
+     final pass's verdicts; is-current is the frontier; is-live /
+     is-hearing / is-livemiss are the tracker's live read; is-unheard
+     / is-hidden are the hidden-ink modes' concealment. */
+  function liveWordClass(w, i, current) {
+    var cls = "cap-word";
+    if (w.state === "good") { cls += " is-good"; }
+    else if (w.state === "bad") { cls += " is-bad"; }
+    else if (w.state === "fixed") { cls += " is-fixed"; }
+    else if (w.state === "dismissed") { cls += " is-dismissed"; }
+    else if (i === current) { cls += " is-current"; }
+    // Live tracking (Tarteel): a word the tracker has heard shows
+    // even in the hidden-ink modes — lighting up IS the reveal. A
+    // word the streaming engine is hearing right now ghosts in. A
+    // word the recitation moved past unheard shows the live miss —
+    // red now, mid-recitation; the final pass can still clear it.
+    if (w.liveLit && w.state !== "good" && w.state !== "fixed") { cls += " is-live"; }
+    else if (w.liveMiss && (w.state === "pending" || w.state === "retry")) { cls += " is-livemiss"; }
+    else if (w.liveTent && w.state === "pending") { cls += " is-hearing"; }
+    // Mode visibility: medium + diagnostic keep pending words as
+    // invisible placeholders (the line keeps its shape); harder shows
+    // nothing until a word is said right.
+    if ((w.state === "pending" || w.state === "retry") && !w.liveLit && !w.liveTent && !w.liveMiss) {
+      if (capMode === "medium" || capMode === "diagnostic") { cls += " is-unheard"; }
+      else if (capMode === "harder") { cls += " is-hidden"; }
+    }
+    return cls;
+  }
+
+  /* Targeted live sync (session code health, Nov 29): during a take
+     the tracker used to call renderLiveAyah() on EVERY segment and
+     EVERY speech interim — a full innerHTML rebuild of the verse,
+     plus a re-bind of every word's click handler, several times a
+     second. Rebuilt nodes can never transition, so no reveal could
+     ever animate and the line thrashed — the "heavy" feel. This sync
+     touches only the word nodes whose class actually changed, so the
+     nodes persist and CSS transitions do the smoothing. The score
+     line, HUD and detail strip get the same cheap text/width writes
+     the full render gives them. Falls back to the full render if the
+     DOM and the word list ever disagree. */
+  function syncLiveWordDom() {
+    if (!live || !live.words) { return; }
+    var verse = el("liveVerse");
+    if (!verse) { return; }
+    var nodes = verse.querySelectorAll("[data-word]");
+    if (nodes.length !== live.words.length) { renderLiveAyah(); return; }
+    var current = liveCurrentIndex();
+    live.words.forEach(function (w, i) {
+      var cls = liveWordClass(w, i, current);
+      if (nodes[i].className !== cls) { nodes[i].className = cls; }
+    });
+    var heardShown = liveScore();
+    live.words.forEach(function (w) {
+      if (w.liveLit && w.state !== "good" && w.state !== "fixed") { heardShown++; }
+    });
+    el("liveScoreLine").textContent = "Heard " + heardShown + " of " + live.words.length + " words";
+    renderLiveHud();
+    renderCapDetail();
+  }
+
   function renderLiveAyah() {
     if (!live) { return; }
     var ayah = live.ayahs[live.idx];
@@ -3612,27 +3676,7 @@
     var current = liveCurrentIndex();
     var html = "";
     live.words.forEach(function (w, i) {
-      var cls = "cap-word";
-      if (w.state === "good") { cls += " is-good"; }
-      else if (w.state === "bad") { cls += " is-bad"; }
-      else if (w.state === "fixed") { cls += " is-fixed"; }
-      else if (w.state === "dismissed") { cls += " is-dismissed"; }
-      else if (i === current) { cls += " is-current"; }
-      // Live tracking (Tarteel): a word the tracker has heard shows
-      // even in the hidden-ink modes — lighting up IS the reveal. A
-      // word the streaming engine is hearing right now ghosts in. A
-      // word the recitation moved past unheard shows the live miss —
-      // red now, mid-recitation; the final pass can still clear it.
-      if (w.liveLit && w.state !== "good" && w.state !== "fixed") { cls += " is-live"; }
-      else if (w.liveMiss && (w.state === "pending" || w.state === "retry")) { cls += " is-livemiss"; }
-      else if (w.liveTent && w.state === "pending") { cls += " is-hearing"; }
-      // Mode visibility: medium + diagnostic keep pending words as
-      // invisible placeholders (the line keeps its shape); harder shows
-      // nothing until a word is said right.
-      if ((w.state === "pending" || w.state === "retry") && !w.liveLit && !w.liveTent && !w.liveMiss) {
-        if (capMode === "medium" || capMode === "diagnostic") { cls += " is-unheard"; }
-        else if (capMode === "harder") { cls += " is-hidden"; }
-      }
+      var cls = liveWordClass(w, i, current);
       var pills = "";
       if (w.pos) { pills += '<span class="cap-pill pos">' + escHtml(w.pos) + "</span>"; }
       (w.subs || []).forEach(function (t) {
@@ -3906,6 +3950,7 @@
 
   function startLiveGroq() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      exitLiveSession();
       showLiveError("Live feedback needs a browser that can use your microphone — try Chrome, Edge or a modern Safari.");
       return;
     }
@@ -3926,6 +3971,7 @@
         liveRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
       } catch (e) {
         stream.getTracks().forEach(function (t) { t.stop(); });
+        exitLiveSession();
         showLiveError("Recording could not start — tap the mic to try again.");
         return;
       }
@@ -3957,6 +4003,7 @@
         el("liveStatus").textContent = "Time's up — tap Done to see your score.";
       }, LIVE_MAX_MS);
     }).catch(function () {
+      exitLiveSession();
       showLiveError("The mic needs permission. Allow it in your browser settings, then tap the mic again.");
     });
   }
@@ -3973,6 +4020,7 @@
     if (!trackStartSR()) {
       liveListening = false;
       setLiveMicUI(false);
+      exitLiveSession();
       showLiveError("Live feedback could not start in this browser — try Chrome, Edge or a modern Safari.");
       return;
     }
@@ -3982,27 +4030,57 @@
     }, LIVE_MAX_MS);
   }
 
+  /* ---------- Session room (Tarteel UI, Nov 29) ----------
+     A take is a room, not a page: tapping the mic enters a full-screen
+     dark session (navy canvas, the passage as hero, a quiet HUD and
+     one big control — Tarteel's session shape), and stopping the take
+     leaves it, back to the light stage where the summary and the
+     teacher live. Presentation only: the .in-session CSS owns the
+     look; these two functions own the door. */
+  function enterLiveSession() {
+    var scr = el("screen-live");
+    if (scr) { scr.classList.add("in-session"); }
+    document.body.classList.add("session-on");
+  }
+
+  function exitLiveSession() {
+    var scr = el("screen-live");
+    if (scr) { scr.classList.remove("in-session"); }
+    document.body.classList.remove("session-on");
+  }
+
   /* 3-2-1 session countdown (Tarteel, Nov 29 spec update): after the
      tap, the stage counts down before listening opens — the student
      settles, then recites. Tapping the mic during the count cancels. */
   var liveCounting = false;
   var liveCountTimer = null;
 
+  function countTick(box, n) {
+    box.textContent = String(n);
+    // Restart the numeral's settle animation for each number.
+    box.classList.remove("tick");
+    void box.offsetWidth;
+    box.classList.add("tick");
+  }
+
   function runLiveCountdown(done) {
     var box = el("liveCount");
     if (!box) { done(); return; }
+    var wrap = el("liveCountWrap");
     var n = 3;
+    if (wrap) { wrap.hidden = false; }
     box.hidden = false;
-    box.textContent = String(n);
+    countTick(box, n);
     liveCountTimer = setInterval(function () {
       n--;
       if (n <= 0) {
         clearInterval(liveCountTimer);
         liveCountTimer = null;
         box.hidden = true;
+        if (wrap) { wrap.hidden = true; }
         done();
       } else {
-        box.textContent = String(n);
+        countTick(box, n);
       }
     }, 650);
   }
@@ -4011,7 +4089,10 @@
     if (liveCountTimer) { clearInterval(liveCountTimer); liveCountTimer = null; }
     var box = el("liveCount");
     if (box) { box.hidden = true; }
+    var wrap = el("liveCountWrap");
+    if (wrap) { wrap.hidden = true; }
     liveCounting = false;
+    exitLiveSession(); // cancelling the count leaves the room too
   }
 
   function startLiveListening() {
@@ -4025,6 +4106,7 @@
       showLiveError("Live feedback needs a browser that can use your microphone — try Chrome, Edge or a modern Safari.");
       return;
     }
+    enterLiveSession(); // the room fades in under the countdown
     liveCounting = true;
     el("liveStatus").textContent = "Get ready…";
     runLiveCountdown(function () {
