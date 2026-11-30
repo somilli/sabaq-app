@@ -474,7 +474,7 @@
        their own section under the stage. -->
   <section class="screen" id="screen-live" data-screen="live" aria-label="Live feedback">
     <div class="stage-topbar">
-      <button class="stage-close" type="button" id="liveCloseX" aria-label="Close lesson">&times;</button>
+      <button class="stage-close" type="button" id="liveCloseX" aria-label="Close lesson"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div class="stage-progress-wrap">
         <div class="stage-progress" aria-hidden="true"><span class="stage-progress-fill" id="stageProgressFill"></span></div>
         <p class="live-ayah" id="liveAyahRef">Al-Fatiha 1:1 &middot; Ayah 1 of 5</p>
@@ -686,7 +686,7 @@
       <button class="playback-btn" type="button" id="playbackPlayPause"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg> Pause</button>
       <button class="playback-btn small" type="button" id="playbackSpeed">1x</button>
       <button class="playback-btn small" type="button" id="playbackRepeat" aria-label="Repeat"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3.5V8h-4.5"/></svg></button>
-      <button class="playback-btn close" type="button" id="playbackClose" aria-label="Stop and close">✕</button>
+      <button class="playback-btn close" type="button" id="playbackClose" aria-label="Stop and close"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
   </div>
 </div>
@@ -714,7 +714,7 @@
      "surah"), so the title now says what the sheet does. -->
 <div class="sheet-overlay" id="chooseSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Choose a surah">
-    <button class="sheet-close" id="chooseSheetClose" type="button" aria-label="Close">&times;</button>
+    <button class="sheet-close" id="chooseSheetClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2 class="sheet-title">Choose a surah</h2>
     <div class="lesson-picker" id="lessonPicker">
       <div class="lesson-field" id="lessonSurahField">
@@ -744,7 +744,7 @@
 <!-- Hafs / Warsh sheet -->
 <div class="sheet-overlay" id="qiraatSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="How do you read?">
-    <button class="sheet-close" id="qiraatSheetClose" type="button" aria-label="Close">&times;</button>
+    <button class="sheet-close" id="qiraatSheetClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2 class="sheet-title">How do you read?</h2>
     <p class="sheet-text">Pick your reading. We check you against it.</p>
     <div class="sheet-actions">
@@ -759,7 +759,7 @@
 <!-- Reciter picker sheet -->
 <div class="sheet-overlay" id="reciterSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Choose a reciter">
-    <button class="sheet-close" id="reciterSheetClose" type="button" aria-label="Close">&times;</button>
+    <button class="sheet-close" id="reciterSheetClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2 class="sheet-title">Choose your teacher</h2>
     <p class="sheet-text">Pick a reciter. Your choice is used everywhere.</p>
     <input class="search-input" id="reciterSearch" type="search" placeholder="Search reciters…" aria-label="Search reciters" autocomplete="off" />
@@ -772,12 +772,12 @@
 <!-- Mushaf settings sheet (was the inline read-settings panel) -->
 <div class="sheet-overlay" id="readSettingsSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Reading settings">
-    <button class="sheet-close" id="readSettingsClose" type="button" aria-label="Close">&times;</button>
+    <button class="sheet-close" id="readSettingsClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2 class="sheet-title">Reading settings</h2>
     <div class="read-settings" id="readSettings">
       <div class="settings-row">
         <label>Reciter</label>
-        <button class="ghost-btn" type="button" id="settingsReciterBtn" style="margin-top:0;min-height:48px;width:auto;padding:0 18px;">Choose</button>
+        <button class="ghost-btn" type="button" id="settingsReciterBtn">Choose</button>
       </div>
       <div class="settings-row">
         <label for="speedSelect">Playback speed</label>
@@ -798,7 +798,7 @@
       </div>
       <div class="settings-row">
         <label>Repeat one ayah</label>
-        <button class="toolbar-btn" type="button" id="repeatOneBtn" style="flex:0 0 120px;background:var(--ink);">Off</button>
+        <button class="toolbar-btn settings-toggle" type="button" id="repeatOneBtn">Off</button>
       </div>
       <div class="settings-row">
         <label>Repeat a range</label>
@@ -809,8 +809,8 @@
         </span>
       </div>
       <div class="settings-row">
-        <button class="ghost-btn" type="button" id="rangeApplyBtn" style="margin-top:0;min-height:48px;">Repeat this range</button>
-        <button class="ghost-btn" type="button" id="rangeClearBtn" style="margin-top:0;min-height:48px;">Clear repeat</button>
+        <button class="ghost-btn" type="button" id="rangeApplyBtn">Repeat this range</button>
+        <button class="ghost-btn" type="button" id="rangeClearBtn">Clear repeat</button>
       </div>
       <div class="settings-row">
         <label>Text size</label>
@@ -822,12 +822,12 @@
       </div>
       <div class="settings-row">
         <label>Transliteration</label>
-        <button class="toolbar-btn" type="button" id="translitBtn" style="flex:0 0 120px;background:var(--ink);">On</button>
+        <button class="toolbar-btn settings-toggle" type="button" id="translitBtn">On</button>
       </div>
       <div class="settings-row">
         <label>Download this surah</label>
         <span>
-          <button class="ghost-btn" type="button" id="downloadSurahBtn" style="margin-top:0;min-height:48px;">Download</button>
+          <button class="ghost-btn" type="button" id="downloadSurahBtn">Download</button>
           <span class="download-badge" id="downloadBadge" hidden>Downloaded <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
         </span>
       </div>
@@ -839,7 +839,7 @@
 <!-- Word sheet — tap a word on the reading page -->
 <div class="sheet-overlay" id="wordSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Word">
-    <button class="sheet-close" id="wordSheetClose" type="button" aria-label="Close">&times;</button>
+    <button class="sheet-close" id="wordSheetClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="word-sheet-ar" id="wordSheetAr" dir="rtl" lang="ar"></div>
     <div class="word-sheet-gloss" id="wordSheetGloss"></div>
     <div class="word-sheet-pills" id="wordSheetPills"></div>
@@ -850,7 +850,7 @@
 <!-- Live-feedback correction sheet -->
 <div class="sheet-overlay" id="liveSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Word correction">
-    <button class="sheet-close" id="liveSheetClose" type="button" aria-label="Close">&times;</button>
+    <button class="sheet-close" id="liveSheetClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2 class="sheet-title" id="liveSheetTitle">This word</h2>
     <p class="sheet-text" id="liveSheetHeard">You said: &mdash;</p>
     <p class="sheet-text" id="liveSheetCorrect">Correct: &mdash;</p>
